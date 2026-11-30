@@ -435,7 +435,7 @@ function LanguageMultiSelect({ values, setValues }: { values: string[]; setValue
         : [...values, lang]
     );
   };
-  const label = values.length === 0 ? "Select languages you speak" : `${values.length} selected â€” ${values.slice(0, 2).join(", ")}${values.length > 2 ? ` +${values.length - 2} more` : ""}`;
+  const label = values.length === 0 ? "Select languages you speak" : `${values.length} selected — ${values.slice(0, 2).join(", ")}${values.length > 2 ? ` +${values.length - 2} more` : ""}`;
   return (
     <div className="ml-[2.1rem] max-w-[39rem] max-[700px]:ml-0">
       <DropdownMenu>
@@ -504,7 +504,7 @@ function LocationStep({
   const [nativeLanguage, setNativeLanguage] = useState("");
   const [workingLanguage, setWorkingLanguage] = useState("");
   const [fieldErrors, setFieldErrors] = useState<{ city?: string; travel?: string }>({});
-  // Native / working must be one of Languages Spoken â€” clear stale selection when list changes.
+  // Native / working must be one of Languages Spoken — clear stale selection when list changes.
   const updateLanguages = (next: string[]) => {
     setLanguages(next);
     const has = (value: string) => value !== "" && next.some((lang) => lang.toLowerCase() === value.toLowerCase());

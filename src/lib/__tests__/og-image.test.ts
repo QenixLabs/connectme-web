@@ -152,7 +152,7 @@ describe("buildProfileMetadata with the rendered OG image", () => {
         width: 1200,
         height: 630,
         type: "image/jpeg",
-        alt: "Asha Rao â€” Actor | Morporfiil",
+        alt: "Asha Rao — Actor | Morporfiil",
       },
     ]);
   });

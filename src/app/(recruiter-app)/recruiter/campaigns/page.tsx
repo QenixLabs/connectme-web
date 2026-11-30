@@ -90,9 +90,9 @@ function isPrivate(campaign: Campaign): boolean {
 function formatBudget(campaign: Campaign): string | null {
   const { min, max, currency } = campaign.budget_range ?? {};
   if (!min && !max) return null;
-  const symbol = currency === "INR" ? "â‚¹" : currency ? `${currency} ` : "â‚¹";
+  const symbol = currency === "INR" ? "₹" : currency ? `${currency} ` : "₹";
   const fmt = (n: number) => (n >= 100000 ? `${Math.round(n / 100000)}L` : n >= 1000 ? `${Math.round(n / 1000)}k` : `${n}`);
-  if (min && max) return `${symbol}${fmt(min)} â€“ ${fmt(max)}`;
+  if (min && max) return `${symbol}${fmt(min)} – ${fmt(max)}`;
   if (min) return `${symbol}${fmt(min)}+`;
   return `Up to ${symbol}${fmt(max as number)}`;
 }
@@ -299,7 +299,7 @@ function CampaignMenu({ campaign }: { campaign: Campaign }) {
           disabled={deleting}
           className="flex items-center gap-2 text-destructive focus:text-destructive"
         >
-          <Trash2 className="size-3.5" /> {deleting ? "Deletingâ€¦" : "Delete"}
+          <Trash2 className="size-3.5" /> {deleting ? "Deleting…" : "Delete"}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -317,7 +317,7 @@ function CampaignCard({ campaign }: { campaign: Campaign }) {
   const shortlisted = applicationData?.shortlisted ?? 0;
   const pending = applicationData?.pending ?? 0;
   const location = locationLabel(campaign);
-  const roleLine = [campaign.role_type, campaign.industry].filter(Boolean).join(" Â· ");
+  const roleLine = [campaign.role_type, campaign.industry].filter(Boolean).join(" · ");
   const detail = campaignDetail(campaign);
   const days = daysUntilDeadline(campaign.deadline);
   const urgent = days !== null && days >= 0 && days <= 3;
@@ -413,19 +413,19 @@ function CampaignCard({ campaign }: { campaign: Campaign }) {
         <div className="mt-3 grid grid-cols-3 gap-2 sm:mt-4 sm:gap-3">
           <Metric
             icon={<Users className="h-5 w-5" />}
-            value={applicationsLoading ? "â€¦" : applications}
+            value={applicationsLoading ? "…" : applications}
             label="Applicants"
             tone="bg-primary-soft text-primary"
           />
           <Metric
             icon={<Star className="h-5 w-5 fill-current" />}
-            value={applicationsLoading ? "â€¦" : shortlisted}
+            value={applicationsLoading ? "…" : shortlisted}
             label="Shortlisted"
             tone="bg-warning-soft text-warning"
           />
           <Metric
             icon={<FileText className="h-5 w-5 fill-current" />}
-            value={applicationsLoading ? "â€¦" : pending}
+            value={applicationsLoading ? "…" : pending}
             label="Pending"
             tone="bg-alert-soft text-alert"
           />
@@ -685,7 +685,7 @@ export default function RecruiterCampaignsPage() {
                     selected ? "bg-primary-foreground/15 text-primary-foreground" : "bg-secondary text-muted-foreground"
                   }`}
                 >
-                  {countLoading[item.value] ? "â€¦" : (count ?? 0)}
+                  {countLoading[item.value] ? "…" : (count ?? 0)}
                 </span>
               </button>
             );
@@ -899,10 +899,10 @@ export default function RecruiterCampaignsPage() {
 
         <p className="mt-3 text-xs text-muted-foreground sm:text-sm" aria-live="polite">
           {isLoading
-            ? "Loading campaignsâ€¦"
+            ? "Loading campaigns…"
             : `${visibleCampaigns.length} ${tab} campaign${visibleCampaigns.length === 1 ? "" : "s"}${
                 activeFilterCount > 0 || search.trim()
-                  ? ` Â· ${activeFilterCount} filter${activeFilterCount === 1 ? "" : "s"} applied`
+                  ? ` · ${activeFilterCount} filter${activeFilterCount === 1 ? "" : "s"} applied`
                   : ""
               }`}
         </p>

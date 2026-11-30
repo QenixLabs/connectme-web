@@ -653,7 +653,7 @@ function InvitationRow({
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold">{invitation.email}</p>
         <p className="text-xs text-muted-foreground">
-          {invitation.role?.name || "Team role"} Â·{" "}
+          {invitation.role?.name || "Team role"} ·{" "}
           {invitation.status.toLowerCase()}
         </p>
       </div>

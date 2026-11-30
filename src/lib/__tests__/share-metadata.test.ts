@@ -16,7 +16,7 @@ const complete = {
 describe("buildProfileTitle", () => {
   it("leads with the name and the profession", () => {
     expect(buildProfileTitle(complete)).toBe(
-      "Asha Rao â€” Actor & Voice Artist | Morporfiil",
+      "Asha Rao — Actor & Voice Artist | Morporfiil",
     );
   });
 
@@ -29,7 +29,7 @@ describe("buildProfileTitle", () => {
   it("falls back to the brand when the profile has no name", () => {
     expect(
       buildProfileTitle({ ...complete, name: "", headline: undefined }),
-    ).toBe("Morporfiil â€” Talent Profile");
+    ).toBe("Morporfiil — Talent Profile");
   });
 
   it("never renders undefined", () => {
@@ -67,7 +67,7 @@ describe("buildProfileMetadata", () => {
   it("builds Open Graph profile metadata for a complete profile", () => {
     const metadata = buildProfileMetadata(complete);
 
-    expect(metadata.title).toBe("Asha Rao â€” Actor & Voice Artist | Morporfiil");
+    expect(metadata.title).toBe("Asha Rao — Actor & Voice Artist | Morporfiil");
     expect(metadata.openGraph?.type).toBe("profile");
     expect(metadata.openGraph?.url).toBe("https://morporfiil.app/talent/asha-rao");
     expect(metadata.openGraph?.siteName).toBe("Morporfiil");
@@ -77,7 +77,7 @@ describe("buildProfileMetadata", () => {
         width: 1200,
         height: 630,
         type: "image/png",
-        alt: "Asha Rao â€” Actor & Voice Artist | Morporfiil",
+        alt: "Asha Rao — Actor & Voice Artist | Morporfiil",
       },
     ]);
     expect(metadata.alternates?.canonical).toBe(
@@ -90,7 +90,7 @@ describe("buildProfileMetadata", () => {
 
     expect(metadata.twitter?.card).toBe("summary_large_image");
     expect(metadata.twitter?.title).toBe(
-      "Asha Rao â€” Actor & Voice Artist | Morporfiil",
+      "Asha Rao — Actor & Voice Artist | Morporfiil",
     );
     expect(metadata.twitter?.images).toEqual([
       "https://morporfiil.app/talent/asha-rao/opengraph-image",
@@ -105,7 +105,7 @@ describe("buildProfileMetadata", () => {
       imageUrl: "",
     });
 
-    expect(metadata.title).toBe("Morporfiil â€” Talent Profile");
+    expect(metadata.title).toBe("Morporfiil — Talent Profile");
     expect(metadata.description).toBeTruthy();
     expect(metadata.openGraph?.images).toEqual([]);
     expect(metadata.twitter?.images).toEqual([]);

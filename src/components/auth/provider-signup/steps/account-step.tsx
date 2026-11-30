@@ -632,7 +632,7 @@ export function AccountStep({ data, update, onNext, loading = false }: StepProps
             {loading ? (
               <>
                 <Loader2 className="size-4.5 animate-spin" aria-hidden="true" />
-                <span>Creating accountâ€¦</span>
+                <span>Creating account…</span>
               </>
             ) : (
               <>

@@ -6,7 +6,7 @@ import { CompareTalentPage } from "@/components/recruiter-app/compare-talent/Com
 export const metadata: Metadata = {
   title: "Morporfiil - Compare Talent",
   description:
-    "Compare shortlisted talent side by side â€” trust score, availability, skills and credits â€” then invite the best fit.",
+    "Compare shortlisted talent side by side — trust score, availability, skills and credits — then invite the best fit.",
 };
 
 export default function RecruiterCompareRoute() {

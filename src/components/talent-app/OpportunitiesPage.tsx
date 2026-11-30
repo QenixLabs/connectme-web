@@ -129,9 +129,9 @@ function formatLocation(location?: { city?: string; state?: string }): string {
 
 function formatBudget(budget?: { min?: number; max?: number; currency?: string }): string {
   if (!budget) return "";
-  const sym = budget.currency === "INR" ? "â‚¹" : "$";
+  const sym = budget.currency === "INR" ? "₹" : "$";
   if (budget.min && budget.max) {
-    return `${sym}${budget.min.toLocaleString()} â€“ ${sym}${budget.max.toLocaleString()}`;
+    return `${sym}${budget.min.toLocaleString()} – ${sym}${budget.max.toLocaleString()}`;
   }
   if (budget.min) return `From ${sym}${budget.min.toLocaleString()}`;
   if (budget.max) return `Up to ${sym}${budget.max.toLocaleString()}`;
@@ -140,7 +140,7 @@ function formatBudget(budget?: { min?: number; max?: number; currency?: string }
 
 function formatAgeRange(age?: { min?: number; max?: number }): string {
   if (!age) return "";
-  if (age.min && age.max) return `${age.min}â€“${age.max} yrs`;
+  if (age.min && age.max) return `${age.min}–${age.max} yrs`;
   if (age.min) return `${age.min}+ yrs`;
   if (age.max) return `Up to ${age.max} yrs`;
   return "";
@@ -452,7 +452,7 @@ function FeedCard({
 
   const requirementBits = [item.gender, item.ageRangeText, item.languagesText]
     .filter(Boolean)
-    .join(" Â· ");
+    .join(" · ");
 
   return (
     <motion.article
@@ -1007,7 +1007,7 @@ export function OpportunitiesPage() {
       {isForYou && (
         <section className="mt-6">
           <div className="px-4">
-            <SectionHeader title="Featured & recommended campaigns" emoji="âœ¨" href="?tab=All" />
+            <SectionHeader title="Featured & recommended campaigns" emoji="✨" href="?tab=All" />
           </div>
             <div className="grid gap-3 px-4 pb-1 sm:grid-cols-2 xl:grid-cols-3">
             {recsLoading ? (

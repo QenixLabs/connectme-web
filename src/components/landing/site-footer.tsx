@@ -46,7 +46,7 @@ export function SiteFooter() {
       </div>
 
       <div className="container-page mt-10 border-t border-border pt-6">
-        <p className="text-[11px] text-text-disabled">Â© 2026 Morporfiil. All rights reserved.</p>
+        <p className="text-[11px] text-text-disabled">© 2026 Morporfiil. All rights reserved.</p>
       </div>
     </footer>
   );

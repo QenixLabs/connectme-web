@@ -192,7 +192,7 @@ export default function ProviderOnboardingPage() {
       const result = await providersApi.completeOnboarding();
       await fetchUser();
       await queryClient.invalidateQueries({ queryKey: queryKeys.provider.me() });
-      setMessage("Provider onboarding completed. Taking you to your dashboardâ€¦");
+      setMessage("Provider onboarding completed. Taking you to your dashboard…");
       if (result.profile?.slug) {
         queryClient.setQueryData(queryKeys.provider.me(), { profile: result.profile });
       }
@@ -214,7 +214,7 @@ export default function ProviderOnboardingPage() {
       >
         <div className="flex items-center gap-3 rounded-2xl border border-border bg-background/50 p-5 text-sm text-muted-foreground">
           <Loader2 className="size-5 animate-spin text-primary" />
-          Loading provider onboardingâ€¦
+          Loading provider onboarding…
         </div>
       </OnboardingLayout>
     );
@@ -234,7 +234,7 @@ export default function ProviderOnboardingPage() {
           <div>
             <p className="text-sm font-bold">One account, more ways to grow</p>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">
-              Keep your existing account and add a provider profile whenever youâ€™re ready.
+              Keep your existing account and add a provider profile whenever you’re ready.
             </p>
           </div>
         </div>
@@ -257,7 +257,7 @@ export default function ProviderOnboardingPage() {
           {saving ? (
             <>
               <Loader2 className="size-4 animate-spin" />
-              Activatingâ€¦
+              Activating…
             </>
           ) : (
             <>
@@ -272,12 +272,12 @@ export default function ProviderOnboardingPage() {
 
   return (
     <OnboardingLayout
-      eyebrow={profile?.onboarding_completed ? "Profile is live" : "Step 1 Â· Profile basics"}
-      title={profile?.onboarding_completed ? "Your provider profile" : "Letâ€™s make it official."}
+      eyebrow={profile?.onboarding_completed ? "Profile is live" : "Step 1 · Profile basics"}
+      title={profile?.onboarding_completed ? "Your provider profile" : "Let’s make it official."}
       description={
         profile?.onboarding_completed
           ? "Your provider profile is complete. Manage your services and enquiries from the provider dashboard."
-          : "Start with the essentials. You can add portfolio items and more details whenever youâ€™re ready."
+          : "Start with the essentials. You can add portfolio items and more details whenever you’re ready."
       }
     >
       {profile?.onboarding_completed && (
@@ -347,7 +347,7 @@ export default function ProviderOnboardingPage() {
                 value={form.city}
                 onChange={(event) => setForm({ ...form, city: event.target.value })}
                 className="w-full rounded-xl border border-border bg-background/70 py-3 pl-10 pr-4 text-sm outline-none transition placeholder:text-muted-foreground/60 focus:border-primary focus:ring-4 focus:ring-primary/10"
-                placeholder="Where youâ€™re based"
+                placeholder="Where you’re based"
                 maxLength={80}
                 autoComplete="address-level2"
               />
@@ -378,7 +378,7 @@ export default function ProviderOnboardingPage() {
               value={form.about}
               onChange={(event) => setForm({ ...form, about: event.target.value })}
               className="min-h-28 w-full resize-y rounded-xl border border-border bg-background/70 px-4 py-3 text-sm leading-6 outline-none transition placeholder:text-muted-foreground/60 focus:border-primary focus:ring-4 focus:ring-primary/10"
-              placeholder="Tell clients what you do best and what makes your work specialâ€¦"
+              placeholder="Tell clients what you do best and what makes your work special…"
               maxLength={2000}
               rows={4}
             />
@@ -396,7 +396,7 @@ export default function ProviderOnboardingPage() {
         )}
         <div className="flex flex-col gap-3 border-t border-border/70 pt-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-muted-foreground">
-            <span className="text-primary">*</span> Required Â· You can update your profile anytime
+            <span className="text-primary">*</span> Required · You can update your profile anytime
           </p>
           <div className="flex flex-wrap items-center gap-3">
             {profile?.onboarding_completed && (
@@ -412,7 +412,7 @@ export default function ProviderOnboardingPage() {
               {saving ? (
                 <>
                   <Loader2 className="size-4 animate-spin" />
-                  Savingâ€¦
+                  Saving…
                 </>
               ) : (
                 <>

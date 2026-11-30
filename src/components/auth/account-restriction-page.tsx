@@ -8,9 +8,9 @@ type RestrictionKind = "suspended" | "banned";
 const content = {
   suspended: {
     eyebrow: "Temporary restriction", title: "Your account is suspended",
-    description: "Weâ€™ve temporarily limited access to your Morporfiil account while we review recent activity. You wonâ€™t be able to use account features until the suspension ends.",
+    description: "We’ve temporarily limited access to your Morporfiil account while we review recent activity. You won’t be able to use account features until the suspension ends.",
     icon: Clock3, iconClass: "bg-amber-100 text-amber-700", accent: "border-amber-200 bg-amber-50/70", action: "Request a review", detailTitle: "What happens next",
-    details: ["Our team will review the activity that led to this restriction.", "If you believe this was a mistake, contact support and include the email on your account.", "Weâ€™ll email you when the review is complete or when access is restored."],
+    details: ["Our team will review the activity that led to this restriction.", "If you believe this was a mistake, contact support and include the email on your account.", "We’ll email you when the review is complete or when access is restored."],
   },
   banned: {
     eyebrow: "Permanent restriction", title: "Your account has been banned",
@@ -33,7 +33,7 @@ export function AccountRestrictionPage({ kind }: { kind: RestrictionKind }) {
           <div className="mt-16 max-w-sm lg:mt-24">
             <div className="mb-7 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/15"><ShieldAlert className="h-7 w-7 text-[#f9b233]" aria-hidden="true" /></div>
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#aeb9d6]">Account safety</p>
-            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-0.03em] sm:text-4xl">Weâ€™re here to keep Morporfiil trusted.</h2>
+            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-0.03em] sm:text-4xl">We’re here to keep Morporfiil trusted.</h2>
             <p className="mt-5 text-sm leading-7 text-[#c5cee3]">Every account review helps keep opportunities, conversations, and profiles safe for the whole community.</p>
           </div>
           <p className="mt-16 text-xs text-[#8490b0]">Need help? Our support team is ready to listen.</p>

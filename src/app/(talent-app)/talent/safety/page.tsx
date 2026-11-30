@@ -100,7 +100,7 @@ export default function TalentSafetyPage() {
             href="mailto:safety@morporfiil.app"
             className="mt-3 inline-block text-sm font-medium text-teal transition-colors hover:text-teal/80"
           >
-            Contact Safety Team â†’
+            Contact Safety Team →
           </a>
         </div>
       </main>

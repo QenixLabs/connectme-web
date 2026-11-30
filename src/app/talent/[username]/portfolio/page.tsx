@@ -173,7 +173,7 @@ function ShowcaseSectionHeader({
           onClick={onViewAll}
           className="ml-auto inline-flex items-center gap-1 text-sm font-bold text-[#641cff] hover:text-[#4311bd]"
         >
-          View All <span aria-hidden>â€º</span>
+          View All <span aria-hidden>›</span>
         </button>
       )}
     </div>
@@ -484,7 +484,7 @@ function PortfolioContent() {
   const showAllSections = activeTab === "Showreel";
 
   // Portfolio items are shared through the same dialog as the profile, but
-  // with an explicit deep link â€” the default share always points at the
+  // with an explicit deep link — the default share always points at the
   // canonical profile URL.
   const shareTarget = useMemo<ShareProfileTarget>(
     () => ({

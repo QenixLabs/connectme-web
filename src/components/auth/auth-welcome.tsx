@@ -193,7 +193,7 @@ export function AuthWelcome() {
                   <Clapperboard className="size-4 text-orange" />
                   Open campaign
                 </div>
-                <p className="mt-2 text-xs font-semibold text-foreground">Lead role Â· Mumbai</p>
+                <p className="mt-2 text-xs font-semibold text-foreground">Lead role · Mumbai</p>
                 <div className="mt-2 flex items-center gap-1.5 text-[10px] text-emerald-400">
                   <Check className="size-3" /> Brief published today
                 </div>

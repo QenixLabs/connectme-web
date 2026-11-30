@@ -354,7 +354,7 @@ describe("downloadBlob", () => {
     const png = new Blob([new Uint8Array([137, 80, 78, 71])], {
       type: "image/png",
     });
-    // Without a DOM there is nothing to click â€” the call must not throw.
+    // Without a DOM there is nothing to click — the call must not throw.
     expect(() => downloadBlob(png, "card.png")).not.toThrow();
   });
 });
@@ -418,7 +418,7 @@ describe("truncateToWidth", () => {
 
   it("truncates text that is too long", () => {
     const result = truncateToWidth(context, "abcdefghij", 50);
-    expect(result.endsWith("â€¦")).toBe(true);
+    expect(result.endsWith("…")).toBe(true);
     expect(result.length).toBeLessThan("abcdefghij".length);
   });
 });
@@ -461,7 +461,7 @@ describe("selectBestTalentStats", () => {
       "Rating",
       "Shortlists",
     ]);
-    expect(stats.map((stat) => stat.count)).toEqual(["â€”", "â€”", "â€”", "â€”"]);
+    expect(stats.map((stat) => stat.count)).toEqual(["—", "—", "—", "—"]);
     expect(stats.map((stat) => stat.note)).toEqual([
       "Not scored",
       "Not shared",
@@ -481,7 +481,7 @@ describe("selectBestTalentStats", () => {
       testimonials: [],
     });
 
-    expect(stats.map((stat) => stat.count)).toEqual(["40", "0%", "â€”", "â€”"]);
+    expect(stats.map((stat) => stat.count)).toEqual(["40", "0%", "—", "—"]);
     expect(stats.map((stat) => stat.note)).toEqual([
       "Average",
       "Responsive",

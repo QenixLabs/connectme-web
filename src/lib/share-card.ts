@@ -143,11 +143,11 @@ export function selectBestTalentStats(params: {
   const rootScore =
     typeof profile?.trust_score === "number" && profile.trust_score > 0
       ? String(Math.round(profile.trust_score))
-      : "â€”";
+      : "—";
   const responseRate =
     typeof profile?.response_rate === "number"
       ? `${Math.round(profile.response_rate)}%`
-      : "â€”";
+      : "—";
   const shortlistCount = profile?.analytics?.shortlist_count ?? 0;
   const trustScoreValue = profile?.trust_score;
   const responseRateValue = profile?.response_rate;
@@ -179,7 +179,7 @@ export function selectBestTalentStats(params: {
     },
     {
       icon: "star",
-      count: rating === null ? "â€”" : rating.toFixed(1),
+      count: rating === null ? "—" : rating.toFixed(1),
       label: "Rating",
       note: testimonials.length
         ? `${testimonials.length} Review${testimonials.length === 1 ? "" : "s"}`
@@ -187,7 +187,7 @@ export function selectBestTalentStats(params: {
     },
     {
       icon: "bookmark",
-      count: shortlistCount > 0 ? String(shortlistCount) : "â€”",
+      count: shortlistCount > 0 ? String(shortlistCount) : "—",
       label: "Shortlists",
       note: shortlistCount > 0 ? "Saved by recruiters" : "None yet",
     },
@@ -218,7 +218,7 @@ export function buildShareCardContent(
     options.target.tags && options.target.tags.length > 0
       ? options.target.tags
       : headline
-          .split(/[\/|Â·,]/)
+          .split(/[\/|·,]/)
           .map((s) => s.trim())
           .filter(Boolean);
 
@@ -236,14 +236,14 @@ export function buildShareCardContent(
       ? selectBestTalentStats({})
       : options.target.role === "provider"
         ? [
-            { icon: "briefcase", count: "â€”", label: "Services", note: "Listed" },
-            { icon: "star", count: "â€”", label: "Rating", note: "No reviews" },
-            { icon: "play", count: "â€”", label: "Projects", note: "Completed" },
+            { icon: "briefcase", count: "—", label: "Services", note: "Listed" },
+            { icon: "star", count: "—", label: "Rating", note: "No reviews" },
+            { icon: "play", count: "—", label: "Projects", note: "Completed" },
           ]
         : [
-            { icon: "briefcase", count: "â€”", label: "Projects", note: "On Morporfiil" },
-            { icon: "heart", count: "â€”", label: "Talent Hired", note: "On Morporfiil" },
-            { icon: "star", count: "â€”", label: "Rating", note: "No reviews" },
+            { icon: "briefcase", count: "—", label: "Projects", note: "On Morporfiil" },
+            { icon: "heart", count: "—", label: "Talent Hired", note: "On Morporfiil" },
+            { icon: "star", count: "—", label: "Rating", note: "No reviews" },
           ];
   const statItems =
     options.target.statItems?.length === 3 ||
@@ -346,10 +346,10 @@ export function truncateToWidth(
 ): string {
   if (ctx.measureText(text).width <= maxWidth) return text;
   let result = text;
-  while (result.length > 1 && ctx.measureText(`${result}â€¦`).width > maxWidth) {
+  while (result.length > 1 && ctx.measureText(`${result}…`).width > maxWidth) {
     result = result.slice(0, -1);
   }
-  return `${result}â€¦`;
+  return `${result}…`;
 }
 
 function initialsFor(name: string): string {
@@ -1189,7 +1189,7 @@ export async function renderShareCard(
     };
   }
 
-  // The canvas was tainted by a cross-origin image â€” fall back.
+  // The canvas was tainted by a cross-origin image — fall back.
   const fallback = await renderShareCardToCanvas({
     ...options,
     origin,

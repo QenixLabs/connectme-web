@@ -72,7 +72,7 @@ export function TopBar({ navItems, role, showUserMenu = false }: TopBarProps) {
   if (pathname.match(/^\/recruiter\/campaigns\/[^/]+\/applications(\/|$)/))
     return null;
 
-  // Talent Search owns its compact mobile header â€” hide the large app bar on
+  // Talent Search owns its compact mobile header — hide the large app bar on
   // small screens so the page matches the reference (desktop keeps nav).
   const hideOnMobile = pathname === "/recruiter/find-talent";
   const hideNav = role === "provider" && pathname === "/provider/dashboard";
@@ -132,8 +132,7 @@ export function TopBar({ navItems, role, showUserMenu = false }: TopBarProps) {
     </header>
   );
 }
-
-function UserMenu({ role }: { role: TopBarProps["role"] }) {
+   function UserMenu({ role }: { role: TopBarProps["role"] }) {
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
   const router = useRouter();
@@ -256,7 +255,7 @@ function UserMenu({ role }: { role: TopBarProps["role"] }) {
                   className="cursor-pointer"
                   onSelect={() => window.dispatchEvent(new Event(tourReplayEventForRole(role)))}
                 >
-                  <span className="mr-2 size-4" aria-hidden="true">âœ¦</span>
+                  <span className="mr-2 size-4" aria-hidden="true">✦</span>
                   Take a tour
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>

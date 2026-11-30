@@ -214,7 +214,7 @@ export function SignInForm() {
                     </div>
                     <Input
                       type={showPassword ? "text" : "password"}
-                      placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                      placeholder="••••••••••"
                       autoComplete="current-password"
                       className="h-14 rounded-[17px] border-[#E2E7F0] bg-white pl-11 pr-12 text-[15px] text-[#080B2B] shadow-[0_3px_12px_rgba(40,48,90,0.025)] placeholder:text-[#8993AA] focus-visible:border-[#7C35FF] focus-visible:ring-2 focus-visible:ring-[#7C35FF]/10 dark:bg-white"
                       {...field}

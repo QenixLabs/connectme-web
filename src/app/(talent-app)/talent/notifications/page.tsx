@@ -5,7 +5,7 @@ import { NotificationsPage } from "@/components/talent-app/NotificationsPage";
 export const metadata: Metadata = {
   title: "Morporfiil - Notifications",
   description:
-    "Stay updated with your latest Morporfiil activity â€” casting updates, messages, and opportunities in one feed.",
+    "Stay updated with your latest Morporfiil activity — casting updates, messages, and opportunities in one feed.",
   openGraph: {
     title: "Morporfiil - Notifications",
     description:

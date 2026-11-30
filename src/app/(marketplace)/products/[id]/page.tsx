@@ -201,8 +201,8 @@ export default function PublicProductDetailPage() {
               <div className="flex flex-wrap gap-2">
                 {product.variants.map((variant, index) => (
                   <span key={index} className="rounded-full border border-slate-200 px-3 py-1.5 text-xs text-slate-700">
-                    {variant.attributes.map(({ name, value }) => `${name}: ${value}`).join(" Â· ")}
-                    {variant.price !== undefined ? ` Â· ${product.pricing.currency} ${variant.price}` : ""}
+                    {variant.attributes.map(({ name, value }) => `${name}: ${value}`).join(" · ")}
+                    {variant.price !== undefined ? ` · ${product.pricing.currency} ${variant.price}` : ""}
                   </span>
                 ))}
               </div>
@@ -225,7 +225,7 @@ export default function PublicProductDetailPage() {
             ) : (
               <p className="mt-2 text-slate-600">
                 {product.delivery.digital_delivery === "instant" ? "Instant access" : "Digital delivery arranged by the provider"}
-                {product.delivery.delivery_information ? ` Â· ${product.delivery.delivery_information}` : ""}
+                {product.delivery.delivery_information ? ` · ${product.delivery.delivery_information}` : ""}
               </p>
             )}
             {product.delivery.return_exchange && <p className="mt-2 text-slate-600">Returns and exchanges are available.</p>}

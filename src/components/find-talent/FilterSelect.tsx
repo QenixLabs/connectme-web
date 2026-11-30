@@ -19,7 +19,7 @@ type Props = {
 };
 
 /**
- * Find-talent filter tile â€” ported from talent-finder-flow's FilterSelect,
+ * Find-talent filter tile — ported from talent-finder-flow's FilterSelect,
  * re-skinned with the Morporfiil design tokens.
  */
 export function FilterSelect({ label, value, options, icon: Icon, onSelect, className }: Props) {

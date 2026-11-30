@@ -33,7 +33,7 @@ export function markRecruiterWelcomeSeen(user?: WelcomeIdentity | null): void {
   try {
     window.localStorage.setItem(recruiterWelcomeKey(user), "1");
   } catch {
-    // Storage unavailable (private mode etc.) â€” welcome may show again,
+    // Storage unavailable (private mode etc.) — welcome may show again,
     // but the app keeps working.
   }
 }

@@ -29,7 +29,7 @@ export function Hero() {
           <p className="mt-5 max-w-xl text-base leading-relaxed text-text-secondary">
             <img src={logo.src} alt="Morporfiil" className="inline-block h-[22px] w-auto align-text-bottom" /> is where professionals showcase their work and discover opportunities, and where
             recruiters and brands discover, evaluate, shortlist and collaborate with the people they
-            need â€” from profile to finished project.
+            need — from profile to finished project.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -49,7 +49,7 @@ export function Hero() {
 
           <p className="mt-6 flex items-center gap-2 text-xs text-text-muted">
             <span className="size-1.5 rounded-full bg-success" />
-            One profile. Verified tasks. Real collaboration â€” not just applications into a void.
+            One profile. Verified tasks. Real collaboration — not just applications into a void.
           </p>
         </div>
 

@@ -650,7 +650,7 @@ html[data-theme="light"] {
 
   html,
   body {
-    /* `clip` (not `hidden`) â€” `hidden` creates a scroll container on
+    /* `clip` (not `hidden`) — `hidden` creates a scroll container on
        html/body that silently breaks all position:sticky descendants. */
     overflow-x: clip;
   }
@@ -1085,7 +1085,7 @@ html[data-theme="light"] {
 }
 
 /* ---------------------------------------------------------------------------
-   Morporfiil marketing landing page â€” ported from pixel-perfect-pages.
+   Morporfiil marketing landing page — ported from pixel-perfect-pages.
 
    The source composition is 740px wide. It stays structurally identical on
    small screens and uses a proportional zoom so the three-column layout and
@@ -2150,7 +2150,7 @@ html[data-theme="light"] {
 }
 
 /* ---------------------------------------------------------------------------
-   Onboarding flow â€” migrated from design-pixel-perfect src/routes/index.tsx
+   Onboarding flow — migrated from design-pixel-perfect src/routes/index.tsx
 
    The source design is light-themed while this app defaults to dark, so the
    light theme tokens are scoped to .onboarding-theme and only apply to the
@@ -2496,7 +2496,7 @@ main.signup-shell {
 }
 
 /* ---------------------------------------------------------------------------
-   Support page â€” ported from app-support-hub src/styles.css + src/routes/index.tsx
+   Support page — ported from app-support-hub src/styles.css + src/routes/index.tsx
 
    The source design is light-themed while this app defaults to dark, so the
    light theme tokens are scoped to .support-theme and only apply inside the
@@ -2601,7 +2601,7 @@ main.signup-shell {
 }
 
 /* ---------------------------------------------------------------------------
-   Agency edit page â€” ported from mobile-first-magic src/routes/index.tsx +
+   Agency edit page — ported from mobile-first-magic src/routes/index.tsx +
    src/styles.css
 
    The source design is light violet-themed while this app defaults to dark,
@@ -2762,7 +2762,7 @@ main.signup-shell {
 }
 
 /* ---------------------------------------------------------------------------
-   Recruiter campaigns page â€” ported from mobile-first-pages
+   Recruiter campaigns page — ported from mobile-first-pages
    src/routes/index.tsx + src/styles.css
 
    The source design is light-themed while this app defaults to dark, so the
@@ -2892,7 +2892,7 @@ main.signup-shell {
 .campaigns-theme .portrait-body { position: absolute; z-index: 2; left: 13px; bottom: -34px; width: 104px; height: 77px; border-radius: 50% 50% 0 0; background: oklch(0.66 0.12 34); }
 
 /* ---------------------------------------------------------------------------
-   Recruiter welcome page â€” ported from screenshot-exact src/routes/index.tsx +
+   Recruiter welcome page — ported from screenshot-exact src/routes/index.tsx +
    src/styles.css
 
    The source design is light violet-themed while this app defaults to dark,
@@ -3007,7 +3007,7 @@ main.signup-shell {
 .recruiter-welcome-theme .script { font-family: var(--font-script), cursive; }
 
 /* ---------------------------------------------------------------------------
-   Recruiter dashboard page â€” ported from screenshot-exact src/routes/index.tsx
+   Recruiter dashboard page — ported from screenshot-exact src/routes/index.tsx
    + src/styles.css
 
    The source design is light violet-themed while this app defaults to dark,
@@ -3077,7 +3077,7 @@ main.signup-shell {
 .recruiter-dashboard-theme .strip-third { left: -200%; }
 
 /* ---------------------------------------------------------------------------
-   Recruiter campaign applications page â€” ported from talent-hub-pro
+   Recruiter campaign applications page — ported from talent-hub-pro
    src/routes/index.tsx ("My Shortlist") + src/styles.css
 
    The source design is light violet-themed while this app defaults to dark,
@@ -3137,7 +3137,7 @@ main.signup-shell {
 .campaign-applications-theme .metric-mint { background-color: var(--success-soft); color: var(--success); }
 
 /* ---------------------------------------------------------------------------
-   Recruiter campaign detail page â€” ported from page-architect
+   Recruiter campaign detail page — ported from page-architect
    src/routes/index.tsx ("City Lights Campaign") + src/styles.css
 
    The source design is light violet-themed while this app defaults to dark,
@@ -3204,7 +3204,7 @@ main.signup-shell {
 }
 
 /* Compact density variant: 14px internal padding on mobile, 16px on sm+.
-   (Plain CSS â€” Tailwind v3-style `!p-*` important prefixes do not compile
+   (Plain CSS — Tailwind v3-style `!p-*` important prefixes do not compile
    under Tailwind v4, so density is handled here, scoped to this theme.) */
 .campaign-detail-theme .dashboard-section-compact {
   padding: 14px;

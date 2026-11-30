@@ -167,26 +167,26 @@ describe("normalizeOrigin", () => {
 describe("share messages", () => {
   it("mentions the name, the role and the brand", () => {
     expect(buildShareText(talent)).toBe(
-      "Check out Asha Rao Â· Actor & Voice Artist on Morporfiil âœ¨",
+      "Check out Asha Rao · Actor & Voice Artist on Morporfiil ✨",
     );
   });
 
   it("omits the headline when there is none", () => {
     expect(buildShareText({ role: "talent", slug: "x", name: "Sam" })).toBe(
-      "Check out Sam's portfolio on Morporfiil âœ¨",
+      "Check out Sam's portfolio on Morporfiil ✨",
     );
   });
 
   it("uses a generic name when the profile has no display name", () => {
     expect(buildShareText({ role: "recruiter", slug: "x", name: "" })).toBe(
-      "Check out a recruiter on Morporfiil âœ¨",
+      "Check out a recruiter on Morporfiil ✨",
     );
   });
 
   it("uses provider-specific fallback copy and route", () => {
     const target = { role: "provider" as const, slug: "silver-frame", name: "" };
     expect(buildShareText(target)).toBe(
-      "Check out a service provider on Morporfiil âœ¨",
+      "Check out a service provider on Morporfiil ✨",
     );
     expect(buildShareMessage(target, "https://morporfiil.app/providers/silver-frame"))
       .toContain("View profile:\nhttps://morporfiil.app/providers/silver-frame");
@@ -197,7 +197,7 @@ describe("share messages", () => {
       buildShareMessage(talent, "https://morporfiil.app/talent/asha-rao"),
     ).toBe(
       [
-        "Hey! Check out Asha Rao's creative portfolio on Morporfiil âœ¨",
+        "Hey! Check out Asha Rao's creative portfolio on Morporfiil ✨",
         "",
         "Actor & Voice Artist",
         "",
@@ -215,13 +215,13 @@ describe("share messages", () => {
 
     expect(message).not.toContain("undefined");
     expect(message).not.toContain("null");
-    expect(message).toContain("Hey! Check out this creative portfolio on Morporfiil âœ¨");
+    expect(message).toContain("Hey! Check out this creative portfolio on Morporfiil ✨");
     expect(message).not.toContain("\n\n\n");
   });
 
   it("omits the link block when there is no URL", () => {
     const message = buildShareMessage(talent, "");
-    expect(message).toContain("Hey! Check out Asha Rao's creative portfolio on Morporfiil âœ¨");
+    expect(message).toContain("Hey! Check out Asha Rao's creative portfolio on Morporfiil ✨");
     expect(message).not.toContain("View full portfolio, verified work & credits:");
   });
 });
@@ -233,7 +233,7 @@ describe("instagram caption", () => {
       "https://morporfiil.app/talent/asha-rao",
     );
 
-    expect(caption).toContain("Meet Asha Rao âœ¨");
+    expect(caption).toContain("Meet Asha Rao ✨");
     expect(caption).toContain("Actor & Voice Artist");
     expect(caption).toContain("Discover more: https://morporfiil.app/talent/asha-rao");
     expect(caption).toContain("#Morporfiil");
@@ -248,7 +248,7 @@ describe("instagram caption", () => {
 
     expect(caption).not.toContain("undefined");
     expect(caption).not.toContain("null");
-    expect(caption).toContain("Meet this talent âœ¨");
+    expect(caption).toContain("Meet this talent ✨");
     expect(caption).not.toContain("Discover more:");
   });
 
@@ -278,7 +278,7 @@ describe("dedupeHashtags", () => {
   });
 
   it("leaves text without hashtags untouched", () => {
-    expect(dedupeHashtags("Meet Asha Rao âœ¨")).toBe("Meet Asha Rao âœ¨");
+    expect(dedupeHashtags("Meet Asha Rao ✨")).toBe("Meet Asha Rao ✨");
   });
 });
 
@@ -386,13 +386,13 @@ describe("card share text", () => {
     const lines = text.split("\n");
 
     expect(lines).toHaveLength(2);
-    expect(lines[0]).toBe("Check out Asha Rao Â· Actor & Voice Artist on Morporfiil âœ¨");
+    expect(lines[0]).toBe("Check out Asha Rao · Actor & Voice Artist on Morporfiil ✨");
     expect(lines[1]).toBe("https://morporfiil.app/talent/asha-rao");
   });
 
   it("omits the link when there is no canonical URL", () => {
     expect(buildCardShareText(talent, "")).toBe(
-      "Check out Asha Rao Â· Actor & Voice Artist on Morporfiil âœ¨",
+      "Check out Asha Rao · Actor & Voice Artist on Morporfiil ✨",
     );
   });
 
@@ -512,7 +512,7 @@ describe("share capability detection", () => {
     expect(payload.files[0].name).toBe("morporfiil-talent-profile.png");
     expect(payload.files[0].size).toBeGreaterThan(0);
 
-    // A real PNG signature â€” the probe must look like the card it stands in for.
+    // A real PNG signature — the probe must look like the card it stands in for.
     const bytes = new Uint8Array(await payload.files[0].arrayBuffer());
     expect(Array.from(bytes.slice(0, 8))).toEqual([
       0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,

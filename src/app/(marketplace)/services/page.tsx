@@ -555,7 +555,7 @@ function ServicesBrowser() {
               </h2>
               <p className="mt-0.5 text-sm text-muted-foreground">
                 {listingsQuery.isLoading
-                  ? "Finding servicesâ€¦"
+                  ? "Finding services…"
                   : listingsQuery.hasNextPage
                     ? `${services.length} of ${total} services loaded`
                     : `${total} service${total === 1 ? "" : "s"} found`}
@@ -797,14 +797,14 @@ function ServicesBrowser() {
               {isFetchingNextPage && (
                 <>
                   <span className="mr-2 size-4 animate-spin rounded-full border-2 border-current border-r-transparent" />
-                  Loading more servicesâ€¦
+                  Loading more services…
                 </>
               )}
             </div>
           )}
           {!hasNextPage && services.length > 0 && (
             <p className="mt-8 text-center text-sm text-muted-foreground">
-              Youâ€™ve reached the end of the services.
+              You’ve reached the end of the services.
             </p>
           )}
         </div>

@@ -115,9 +115,9 @@ function formatBudget(budget?: Campaign["budget_range"]) {
   if (!budget || (budget.min == null && budget.max == null))
     return "Budget not listed";
   const currency =
-    budget.currency === "INR" ? "â‚¹" : `${budget.currency ?? ""} `;
+    budget.currency === "INR" ? "₹" : `${budget.currency ?? ""} `;
   if (budget.min != null && budget.max != null) {
-    return `${currency}${budget.min.toLocaleString()} â€“ ${currency}${budget.max.toLocaleString()}`;
+    return `${currency}${budget.min.toLocaleString()} – ${currency}${budget.max.toLocaleString()}`;
   }
   if (budget.min != null)
     return `From ${currency}${budget.min.toLocaleString()}`;
@@ -157,7 +157,7 @@ function OpportunityCard({
               <h2 className="font-semibold leading-snug">{campaign.name}</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 {campaign.recruiter?.company_name ?? "Recruiter"}
-                {campaign.role_type ? ` Â· ${campaign.role_type}` : ""}
+                {campaign.role_type ? ` · ${campaign.role_type}` : ""}
               </p>
             </div>
             {canSave && (
@@ -214,7 +214,7 @@ function OpportunityCard({
                 <Badge variant="secondary">
                   Age {campaign.requirements.age_range.min ?? "Any"}
                   {campaign.requirements.age_range.max
-                    ? `â€“${campaign.requirements.age_range.max}`
+                    ? `–${campaign.requirements.age_range.max}`
                     : "+"}
                 </Badge>
               )}

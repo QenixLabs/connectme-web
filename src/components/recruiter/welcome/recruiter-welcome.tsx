@@ -30,7 +30,7 @@ import {
  * One-time recruiter welcome screen, migrated from
  * screenshot-exact `src/routes/index.tsx`.
  *
- * Original artwork was never exported â€” using existing local images directly
+ * Original artwork was never exported — using existing local images directly
  * (no missing-src 404s). To swap in final art later, drop files as
  *   - `public/assets/recruiter-welcome/morporfiil-hero.png`
  *   - `public/assets/recruiter-welcome/morporfiil-robot.png`
@@ -149,7 +149,7 @@ export function RecruiterWelcome({ skipGate = false }: { skipGate?: boolean } = 
   const hasHydrated = useAuthStore((state) => state.hasHydrated);
 
   // Show-once gate: visitors who already saw this screen bounce to dashboard.
-  // skipGate is for dev/preview routes (e.g. /recruiter/new) â€” renders always,
+  // skipGate is for dev/preview routes (e.g. /recruiter/new) — renders always,
   // never redirects, never marks seen.
   const alreadySeen = !skipGate && hasHydrated && hasSeenRecruiterWelcome(user);
   useEffect(() => {
@@ -168,9 +168,9 @@ export function RecruiterWelcome({ skipGate = false }: { skipGate?: boolean } = 
   return (
     <div className="recruiter-welcome-theme min-h-screen bg-gradient-stage">
       <div className="mx-auto w-full max-w-[480px] px-4 pb-6">
-        {/* â”€â”€ Top poster composition (welcome + hero) â”€â”€ */}
+        {/* ── Top poster composition (welcome + hero) ── */}
         <div className="relative -mx-4 overflow-hidden px-4">
-          {/* Atmospheric glows â€” decorative only, page stays predominantly white */}
+          {/* Atmospheric glows — decorative only, page stays predominantly white */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute left-1/2 top-[130px] h-[220px] w-[380px] -translate-x-1/2 rounded-full bg-violet-300/15 blur-[70px]"
@@ -188,7 +188,7 @@ export function RecruiterWelcome({ skipGate = false }: { skipGate?: boolean } = 
             }}
           />
 
-          {/* Handwritten brand note â€” decorative */}
+          {/* Handwritten brand note — decorative */}
           <p
             aria-hidden="true"
             className="script absolute right-2 top-4 rotate-[-5deg] text-right text-[15px] italic leading-[1.05] text-[#5934E8] max-[370px]:hidden"
@@ -216,7 +216,7 @@ export function RecruiterWelcome({ skipGate = false }: { skipGate?: boolean } = 
           <section className="relative pt-4">
             <div className="pr-[104px] max-[370px]:pr-0">
               <p className="text-[14px] font-semibold leading-tight">Welcome to Morporfiil,</p>
-              <h1 className="mt-0.5 text-[29px] font-extrabold leading-none tracking-tight">{firstName}! ðŸ‘‹</h1>
+              <h1 className="mt-0.5 text-[29px] font-extrabold leading-none tracking-tight">{firstName}! 👋</h1>
               <p className="mt-2 max-w-[350px] text-[12px] leading-[1.28] text-muted-foreground">
                 You&apos;re a few steps away from discovering amazing talent and creating great
                 opportunities.

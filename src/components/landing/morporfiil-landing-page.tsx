@@ -249,7 +249,7 @@ function HeroSection({ onWatchVideo }: { onWatchVideo: () => void }) {
             Opportunities.
           </div>
           <div className="hero-scribble" aria-hidden="true">
-            â†— One Platform
+            ↗ One Platform
             <br />
             Endless Possibilities
           </div>
@@ -402,12 +402,12 @@ function TrustedBrands() {
           Disney+
           <b>hotstar</b>
         </span>
-        <span className="brand-prime">prime video <small>âŒ£</small></span>
+        <span className="brand-prime">prime video <small>⌣</small></span>
         <span className="brand-zee">ZEE</span>
         <span className="brand-sony">SONY</span>
         <span className="brand-viacom">viacom<small>18</small></span>
         <span className="brand-tseries">T<small>Series</small></span>
-        <span className="brand-dharma">â—Œ DHARMA<small>PRODUCTIONS</small></span>
+        <span className="brand-dharma">◌ DHARMA<small>PRODUCTIONS</small></span>
         <span className="brand-more">&amp; More</span>
       </div>
     </section>
