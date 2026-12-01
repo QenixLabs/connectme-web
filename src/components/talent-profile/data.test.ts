@@ -29,11 +29,13 @@ describe("computeRating", () => {
       const items: PortfolioApiResponse[] = [
         { id: "showreel", type: "video", category: "work", url: "https://cdn.example/showreel.mp4" },
         { id: "photo", type: "image", category: "work", url: "https://cdn.example/photo.jpg" },
+        { id: "youtube", type: "youtube", category: "work", url: "https://youtu.be/abcdefghijk" },
       ];
 
       expect(toPortfolioItems(items).map((item) => item.thumbnailUrl)).toEqual([
         undefined,
         "https://cdn.example/photo.jpg",
+        "https://img.youtube.com/vi/abcdefghijk/hqdefault.jpg",
       ]);
     });
   });

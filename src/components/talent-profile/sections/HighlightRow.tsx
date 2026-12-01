@@ -62,12 +62,27 @@ export function HighlightRow({
               className="group w-[154px] shrink-0 snap-start text-left sm:w-[176px]"
             >
               <span className="relative block aspect-[1.65/1] overflow-hidden rounded-[15px] bg-slate-100 shadow-[0_5px_14px_rgba(15,23,42,0.1)]">
-                <img
-                  src={item.thumbnailUrl || item.url}
-                  alt={item.title}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
+                {item.type === "video" && !item.thumbnailUrl ? (
+                  <video
+                    src={item.url}
+                    muted
+                    playsInline
+                    preload="metadata"
+                    aria-label={`${item.title} preview`}
+                    className="h-full w-full object-cover"
+                  />
+                ) : item.thumbnailUrl ? (
+                  <img
+                    src={item.thumbnailUrl}
+                    alt={item.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                ) : (
+                  <span className="grid h-full place-items-center text-xs text-muted-foreground">
+                    Video preview unavailable
+                  </span>
+                )}
                 <span className="absolute inset-0 grid place-items-center bg-slate-950/10 transition-colors group-hover:bg-slate-950/25">
                   <span className="grid size-7 place-items-center rounded-full bg-foreground/30 backdrop-blur-sm">
                     <Play className="size-3.5 fill-card text-card" />

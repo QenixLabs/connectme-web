@@ -74,6 +74,7 @@ export function TalentProfileView({
   viewerRole,
   campaigns,
   reportUser,
+  previewMode = false,
 }: {
   profile: TalentProfile;
   portfolioItems: PortfolioApiResponse[];
@@ -83,6 +84,7 @@ export function TalentProfileView({
   viewerRole: "talent" | "recruiter" | "admin" | null;
   campaigns?: Campaign[];
   reportUser?: { userId: string; name: string };
+  previewMode?: boolean;
 }) {
   const authUser = useAuthStore((s) => s.user);
   const router = useRouter();
@@ -150,6 +152,7 @@ export function TalentProfileView({
           viewerRole={viewerRole}
           isOwner={isOwner}
           statsOverlap
+          previewMode={previewMode}
         />
 
         {/* Stats card overlapping the identity band (pure-white reference) */}
@@ -160,13 +163,15 @@ export function TalentProfileView({
       <div className="space-y-2.5 px-5 pt-3">
 
         {/* CTA + secondary buttons */}
-        <TalentProfileActions
-          profile={profile}
-          viewerRole={viewerRole}
-          campaigns={campaigns}
-          testimonials={testimonials}
-          reportUser={reportUser}
-        />
+        {!previewMode && (
+          <TalentProfileActions
+            profile={profile}
+            viewerRole={viewerRole}
+            campaigns={campaigns}
+            testimonials={testimonials}
+            reportUser={reportUser}
+          />
+        )}
 
         {/* Social connect */}
         <SocialConnectBar profile={profile} />
@@ -177,7 +182,7 @@ export function TalentProfileView({
             aria-label="Profile sections"
             className="no-scrollbar flex snap-x snap-mandatory items-end gap-1 overflow-x-auto rounded-[20px] border border-border/60 bg-white/95 px-1.5 py-2 shadow-[0_6px_24px_rgba(15,23,42,0.05)]"
         >
-          {tabItems.map((t) => (
+          {tabItems.filter((item) => !previewMode || item.id !== "analytics").map((t) => (
             <button
               key={t.id}
               data-tab={t.id}
@@ -226,12 +231,13 @@ export function TalentProfileView({
               />
              <AwardsSection
                data={awardItems}
-               action="View All"
-               onAction={() => router.push(achievementsHref)}
+               action={previewMode ? undefined : "View All"}
+               onAction={previewMode ? undefined : () => router.push(achievementsHref)}
              />
             <CreditsSection
               data={creditItems}
-              onViewAll={() => router.push(creditsHref)}
+               showViewAll={!previewMode}
+               onViewAll={previewMode ? undefined : () => router.push(creditsHref)}
             />
             <ReviewsSection data={reviewItems} />
           </div>
@@ -267,8 +273,8 @@ export function TalentProfileView({
          <div className="space-y-2.5">
              <AwardsSection
                data={awardItems}
-               action="View All"
-               onAction={() => router.push(achievementsHref)}
+               action={previewMode ? undefined : "View All"}
+               onAction={previewMode ? undefined : () => router.push(achievementsHref)}
              />
           </div>
         )}
@@ -277,7 +283,8 @@ export function TalentProfileView({
          <div className="space-y-2.5">
             <CreditsSection
               data={creditItems}
-              onViewAll={() => router.push(creditsHref)}
+              showViewAll={!previewMode}
+              onViewAll={previewMode ? undefined : () => router.push(creditsHref)}
             />
           </div>
         )}
@@ -300,7 +307,7 @@ export function TalentProfileView({
           </div>
         )}
 
-        {activeTab === "analytics" && (
+        {!previewMode && activeTab === "analytics" && (
            <div className="space-y-2.5">
             <AnalyticsSection profile={profile} />
           </div>
@@ -313,7 +320,7 @@ export function TalentProfileView({
       </div>
 
       {/* Guest-only sign-up / log-in bar */}
-      <SignUpLoginBar />
+      {!previewMode && <SignUpLoginBar />}
       </div>
 
       {viewerRole === "talent" && (

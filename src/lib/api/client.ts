@@ -105,6 +105,7 @@ const isPublicEndpoint = (url: string): boolean => {
   if (url === "/products" || url.startsWith("/products/")) return true;
   const publicPaths = [
     "/talent/profile/",
+    "/profile-claims/",
     "/recruiters/public",
     "/providers",
     "/services",

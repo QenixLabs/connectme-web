@@ -15,18 +15,24 @@ export interface HeroSectionProps {
   isOwner?: boolean;
   /** Extra bottom padding so an overlapping stats card (e.g. -mt-9) only covers padding, not content. */
   statsOverlap?: boolean;
+  previewMode?: boolean;
 }
 
 export function HeroSection({
   profile,
   isOwner = false,
   statsOverlap = false,
+  previewMode = false,
 }: HeroSectionProps) {
   const displayName =
     profile.full_legal_name?.trim() || profile.username?.trim() || "Talent";
   const roles = profile.professions || [];
   const location = formatLocation(profile.location);
-  const availability = profile.availability ?? "available";
+  const availability = previewMode
+    ? profile.availability
+    : profile.availability ?? "available";
+  const explicitlyOpenToTravel =
+    /^(yes|true|willing|open)$/i.test(profile.willing_to_travel?.trim() ?? "");
 
   return (
     <header className="relative">
@@ -40,7 +46,7 @@ export function HeroSection({
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-slate-950/20" />
-        {!isOwner && (
+        {!isOwner && !previewMode && (
           <div className="absolute inset-x-0 top-4 z-10 flex items-center px-4">
             <Link
               href="/"
@@ -110,10 +116,12 @@ export function HeroSection({
                 Not Available
               </span>
             )}
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand-foreground/15 px-2.5 py-1.5 text-[9px] font-semibold text-brand-foreground">
-              <Plane className="size-3" />
-              Open to Travel
-            </span>
+            {(!previewMode || explicitlyOpenToTravel) && (
+              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand-foreground/15 px-2.5 py-1.5 text-[9px] font-semibold text-brand-foreground">
+                <Plane className="size-3" />
+                Open to Travel
+              </span>
+            )}
           </div>
         </div>
 

@@ -57,6 +57,9 @@ const GROUPS: PermissionGroup[] = [
     { value: "portfolio.view", label: "View portfolio queue", description: "Read portfolio items awaiting review.", allows: ["View talent portfolios and pending items"] },
     { value: "portfolio.review", label: "Review portfolio items", description: "Approve or reject portfolio items.", allows: ["Approve items", "Reject items with a reason"] },
   ]},
+  { name: "Profile extraction", description: "Manage private AI-assisted profile drafts.", permissions: [
+    { value: "profile_extraction.manage", label: "Manage profile extraction", description: "Extract, edit, upload media for, and save private profile drafts.", allows: ["Use AI extraction and draft media uploads", "Create and manage private profile drafts and claim invitations"] },
+  ]},
 ];
 
 export default function AdminAccessPage() {

@@ -6,6 +6,7 @@ import type {
   Award,
 } from "@/lib/api/talent";
 import type { PortfolioItem } from "@/lib/types/portfolio";
+import { getYouTubeThumbnail } from "@/hooks/use-portfolio";
 
 export interface DetailField {
   label: string;
@@ -189,7 +190,12 @@ export function toPortfolioItems(
       description: item.description || "",
       url: item.url,
       thumbnailUrl:
-        item.thumbnail_url || (type === "image" ? item.url : undefined),
+        item.thumbnail_url ||
+        (type === "image"
+          ? item.url
+          : type === "youtube"
+            ? getYouTubeThumbnail(item.url) ?? undefined
+            : undefined),
       mimeType: item.mime_type,
       fileName: item.file_name,
       fileSize: item.file_size,
