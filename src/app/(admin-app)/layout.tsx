@@ -24,6 +24,7 @@ import {
   Megaphone,
   FileText,
   WandSparkles,
+  MailCheck,
 } from "lucide-react";
 import { useAuthStore } from "@/providers/auth-store-provider";
 import { canAccessAdminPermission } from "@/lib/admin-access";
@@ -68,6 +69,7 @@ const navigation = [
       { label: "Free upgrades", href: "/admin/free-upgrades", icon: Gift, permission: "subscriptions.manage" },
       { label: "Talent overview", href: "/admin/talents", icon: Users, permission: "users.view" },
       { label: "AI profile extraction", href: "/admin/profile-extraction", icon: WandSparkles, permission: "profile_extraction.manage" },
+      { label: "Profile Invitations", href: "/admin/profile-invitations", icon: MailCheck, permission: "profile_extraction.manage" },
       { label: "Provider overview", href: "/admin/providers", icon: Users, permission: "users.view" },
       { label: "Recruiter overview", href: "/admin/recruiters", icon: Users, permission: "users.view" },
       { label: "Bulk Moderation", href: "/admin/moderation", icon: Gavel, permission: ["moderation.warn", "moderation.suspend", "moderation.ban", "moderation.unrestrict", "moderation.mark_safe"] },
@@ -105,6 +107,7 @@ const pageTitles: Record<string, string> = {
   "/admin/free-upgrades": "Free upgrades",
   "/admin/talents": "Talent overview",
   "/admin/profile-extraction": "AI profile extraction",
+  "/admin/profile-invitations": "Profile Invitations",
   "/admin/providers": "Provider overview",
   "/admin/recruiters": "Recruiter overview",
   "/admin/moderation": "Bulk Moderation",

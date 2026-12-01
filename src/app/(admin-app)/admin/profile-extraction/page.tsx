@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
@@ -192,6 +192,7 @@ function isStoredMediaPath(value: unknown): value is string {
 }
 
 export default function ProfileExtractionAdminPage() {
+  const queryDraftRef = useRef("");
   const [source, setSource] = useState("");
   const [extraction, setExtraction] = useState<ExtractedProfile | null>(null);
   const [drafts, setDrafts] = useState<ProfileDraft[]>([]);
@@ -287,7 +288,7 @@ export default function ProfileExtractionAdminPage() {
     toast.success("Applied suggestions to the profile draft. Check username availability separately.");
   };
 
-  const showExtraction = (value: ExtractedProfile, id = "", preserveRecipient = false) => {
+  const showExtraction = useCallback((value: ExtractedProfile, id = "", preserveRecipient = false) => {
     setExtraction(value);
     setDraftId(id);
     if (!preserveRecipient) setRecipientEmail(value.contact_details.email ?? "");
@@ -298,7 +299,7 @@ export default function ProfileExtractionAdminPage() {
     setHasManualEdits(false);
     setExtractState("success");
     setBannerSelection(text(value.profile.hero_background));
-  };
+  }, []);
 
   const extractProfile = async () => {
     if (hasManualEdits && !window.confirm("Regenerate and replace the manually edited profile fields? Uploaded images will be kept.")) {
@@ -479,7 +480,7 @@ export default function ProfileExtractionAdminPage() {
     }
   };
 
-  const openDraft = async (id: string) => {
+  const openDraft = useCallback(async (id: string) => {
     if (
       (hasManualEdits || source.trim() || Boolean(extraction && draftId !== id) || (media.length > 0 && draftId !== id)) &&
       !window.confirm("Open this saved draft and replace the current editor contents?")
@@ -522,7 +523,14 @@ export default function ProfileExtractionAdminPage() {
     } finally {
       setBusy(false);
     }
-  };
+  }, [hasManualEdits, source, extraction, draftId, media, showExtraction]);
+
+  useEffect(() => {
+    const queryDraftId = new URLSearchParams(window.location.search).get("id");
+    if (!queryDraftId || queryDraftRef.current === queryDraftId) return;
+    queryDraftRef.current = queryDraftId;
+    void openDraft(queryDraftId);
+  }, [openDraft]);
 
   const revokeLink = async () => {
     if (!draftId) return;
