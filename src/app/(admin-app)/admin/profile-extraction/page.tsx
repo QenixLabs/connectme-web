@@ -26,6 +26,7 @@ import { TalentProfileView } from "@/components/talent-profile/TalentProfileView
 import {
   getApiErrorMessage,
 } from "@/lib/api/client";
+import { authApi } from "@/lib/api/auth";
 import type {
   Award,
   Credit,
@@ -205,6 +206,7 @@ export default function ProfileExtractionAdminPage() {
   const [profileImageId, setProfileImageId] = useState("");
   const [bannerSelection, setBannerSelection] = useState("");
   const [busy, setBusy] = useState(false);
+  const [checkingSuggestedUsername, setCheckingSuggestedUsername] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [extractState, setExtractState] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -264,8 +266,22 @@ export default function ProfileExtractionAdminPage() {
     }));
   };
 
-  const applySuggestions = () => {
+  const applySuggestions = async () => {
     if (!extraction) return;
+    let suggestedUsernameAvailable = false;
+    if (extraction.suggestions.username) {
+      setCheckingSuggestedUsername(true);
+      try {
+        const result = await authApi.checkUsername(extraction.suggestions.username);
+        suggestedUsernameAvailable = result.available;
+      } catch (error) {
+        toast.error(getApiErrorMessage(error, "Could not check username availability. Please try again."));
+        return;
+      } finally {
+        setCheckingSuggestedUsername(false);
+      }
+    }
+
     updateExtraction((current) => {
       const suggestions = current.suggestions;
       const professions = [
@@ -278,14 +294,20 @@ export default function ProfileExtractionAdminPage() {
         ...current,
         profile: {
           ...current.profile,
-          ...(suggestions.username ? { username: suggestions.username } : {}),
+          ...(suggestions.username && suggestedUsernameAvailable
+            ? { username: suggestions.username }
+            : {}),
           ...(suggestions.headline?.trim() ? { headline: suggestions.headline } : {}),
           ...(suggestions.about?.trim() ? { about: suggestions.about } : {}),
           ...(suggestions.professions.length ? { professions } : {}),
         },
       };
     });
-    toast.success("Applied suggestions to the profile draft. Check username availability separately.");
+    if (extraction.suggestions.username && !suggestedUsernameAvailable) {
+      toast.error("Suggested username is taken. Please choose a different username; other suggestions were applied.");
+      return;
+    }
+    toast.success("Applied suggestions to the profile draft.");
   };
 
   const showExtraction = useCallback((value: ExtractedProfile, id = "", preserveRecipient = false) => {
@@ -1001,14 +1023,18 @@ export default function ProfileExtractionAdminPage() {
                         type="button"
                         size="sm"
                         variant="outline"
-                        disabled={!hasSuggestions || suggestionsApplied}
+                        disabled={!hasSuggestions || suggestionsApplied || checkingSuggestedUsername}
                         onClick={applySuggestions}
                         title="Apply non-empty suggestions. Suggested professions are added without removing extracted professions."
                       >
-                        {suggestionsApplied ? "Applied" : "Apply suggestions"}
+                        {checkingSuggestedUsername
+                          ? "Checking username..."
+                          : suggestionsApplied
+                            ? "Applied"
+                            : "Apply suggestions"}
                       </Button>
                     </div>
-                    {extraction.suggestions.username && <p className="mt-1 text-xs">Username idea: {extraction.suggestions.username} · check availability separately</p>}
+                    {extraction.suggestions.username && <p className="mt-1 text-xs">Username idea: {extraction.suggestions.username} · availability checked when applying</p>}
                     {extraction.suggestions.headline && <p className="mt-1 text-xs">{extraction.suggestions.headline}</p>}
                     {extraction.suggestions.about && <p className="mt-1 line-clamp-3 text-xs text-muted-foreground">{extraction.suggestions.about}</p>}
                     {extraction.suggestions.professions.length > 0 && <p className="mt-1 text-xs text-muted-foreground">{extraction.suggestions.professions.join(" · ")}</p>}
