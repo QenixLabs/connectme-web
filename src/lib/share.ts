@@ -302,8 +302,9 @@ export function defaultNameFor(role: ShareProfileRole): string {
 export function buildWhatsAppUrl(
   target: ShareProfileTarget,
   url: string,
+  message = buildShareMessage(target, url),
 ): string {
-  return `https://wa.me/?text=${encodeURIComponent(buildShareMessage(target, url))}`;
+  return `https://wa.me/?text=${encodeURIComponent(message)}`;
 }
 
 /** How a WhatsApp hand-off is carried out. */
@@ -334,6 +335,8 @@ export interface WhatsAppSharePlan {
 export function planWhatsAppShare(options: {
   target: ShareProfileTarget;
   url: string;
+  /** Optional custom message used for both the file caption and link fallback. */
+  message?: string;
   /** Whether the browser can share files. */
   canShareFiles: boolean;
 }): WhatsAppSharePlan {
@@ -343,8 +346,8 @@ export function planWhatsAppShare(options: {
   return {
     mode: options.canShareFiles ? "file" : "link",
     title: `${name} on ${SHARE_BRAND}`,
-    text: buildCardShareText(target, url),
-    link: buildWhatsAppUrl(target, url),
+    text: options.message ?? buildCardShareText(target, url),
+    link: buildWhatsAppUrl(target, url, options.message),
   };
 }
 

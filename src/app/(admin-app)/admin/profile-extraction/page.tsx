@@ -46,6 +46,7 @@ import {
   PROFILE_EXTRACTION_PREVIEW_STORAGE_PREFIX,
   type ProfileExtractionPreviewData,
 } from "@/lib/profile-extraction-preview";
+import { mapExtractedSocialLinks } from "@/lib/profile-extraction-social-links";
 import { PROFILE_BANNER_PRESETS } from "@/lib/profile-banners";
 
 interface ProfileMedia {
@@ -183,10 +184,12 @@ function isStoredMediaPath(value: unknown): value is string {
 
 export default function ProfileExtractionAdminPage() {
   const queryDraftRef = useRef("");
+  const queryQueueItemRef = useRef("");
   const [source, setSource] = useState("");
   const [extraction, setExtraction] = useState<ExtractedProfile | null>(null);
   const [drafts, setDrafts] = useState<ProfileDraft[]>([]);
   const [draftId, setDraftId] = useState("");
+  const [queueItemId, setQueueItemId] = useState("");
   const [draftStatus, setDraftStatus] = useState("");
   const [recipientEmail, setRecipientEmail] = useState("");
   const [emailConfirmed, setEmailConfirmed] = useState(false);
@@ -227,6 +230,56 @@ export default function ProfileExtractionAdminPage() {
       });
     return () => {
       active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const queryQueueItemId = new URLSearchParams(window.location.search).get("queueItemId");
+    if (!queryQueueItemId || queryQueueItemRef.current === queryQueueItemId) return;
+    queryQueueItemRef.current = queryQueueItemId;
+    void (async () => {
+    try {
+      const items = await profileExtractionApi.getQueue();
+      const item = items.find((queueItem) => queueItem._id === queryQueueItemId);
+      if (!item || !item.source_text) {
+        throw new Error("Queue item source text is unavailable.");
+      }
+      if (!active) return;
+      setQueueItemId(item._id);
+      setSource(item.source_text);
+      setRecipientEmail(item.recipient_email ?? "");
+      setBannerSelection(item.banner_path ?? "");
+
+      const paths = [
+        item.profile_photo_path,
+        item.banner_path,
+        ...(item.portfolio_photo_paths ?? []),
+      ].filter((path): path is string => Boolean(path));
+      if (paths.length) {
+        const uniquePaths = [...new Set(paths)];
+        const signed = await profileExtractionApi.signMedia(uniquePaths);
+        if (!active) return;
+        const signedByPath = new Map(signed.map((asset) => [asset.path, asset.url]));
+        const queueMedia = uniquePaths.map((path) => ({
+          id: `queue-${path}`,
+          path,
+          url: signedByPath.get(path) ?? "",
+          name: path.split("/").pop() ?? "Profile image",
+        }));
+        setMedia(queueMedia);
+        setProfileImageId(
+          queueMedia.find((asset) => asset.path === item.profile_photo_path)?.id ?? "",
+        );
+      }
+    } catch (loadError) {
+      if (active) {
+        setError(getApiErrorMessage(loadError, "Could not open this queue item for editing."));
+      }
+    }
+    })();
+    return () => {
+    active = false;
     };
   }, []);
 
@@ -452,6 +505,10 @@ export default function ProfileExtractionAdminPage() {
     setBusy(true);
     try {
       const payload = draftPayload();
+      const payloadWithRecipient = {
+        ...payload,
+        recipient_email: recipientEmail.trim() || undefined,
+      };
       const draft = draftId
         ? await profileExtractionApi.updateDraft(draftId, {
             contact_details: payload.contact_details,
@@ -463,10 +520,9 @@ export default function ProfileExtractionAdminPage() {
             unmapped_data: payload.unmapped_data,
             recipient_email: recipientEmail.trim() || undefined,
           })
-        : await profileExtractionApi.createDraft({
-            ...payload,
-            recipient_email: recipientEmail.trim() || undefined,
-          });
+        : queueItemId
+          ? await profileExtractionApi.saveQueueDraft(queueItemId, payloadWithRecipient)
+          : await profileExtractionApi.createDraft(payloadWithRecipient);
       setDraftId(draft._id);
       setDraftStatus(draft.status);
       setExtraction(draft);
@@ -578,6 +634,7 @@ export default function ProfileExtractionAdminPage() {
     setSource("");
     setExtraction(null);
     setDraftId("");
+    setQueueItemId("");
     setDraftStatus("");
     setRecipientEmail("");
     setEmailConfirmed(false);
@@ -620,24 +677,7 @@ export default function ProfileExtractionAdminPage() {
         return fields;
       }, {})
     : undefined;
-  const socialLinks = isRecordArray(profile.social_links)
-    ? profile.social_links.reduce<
-        NonNullable<TalentProfile["social_links"]>
-      >(
-        (links, link) => {
-          if (typeof link.platform !== "string" || typeof link.url !== "string") return links;
-          links[link.platform] = {
-            url: link.url,
-            visibility: optionalText(link.visibility),
-            show_on_profile: typeof link.show_on_profile === "boolean"
-              ? link.show_on_profile
-              : undefined,
-          };
-          return links;
-        },
-        {},
-      )
-    : undefined;
+  const socialLinks = mapExtractedSocialLinks(profile.social_links);
   const previewProfile: TalentProfile = {
     _id: "profile-draft",
     user_id: "profile-draft",

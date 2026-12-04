@@ -44,10 +44,19 @@ export interface UseShareProfileOptions {
   target: ShareProfileTarget;
   /** Entry point identifier recorded with every analytics event. */
   source: string;
+  /** Disable public-profile share analytics for non-profile share flows. */
+  trackEvents?: boolean;
   /** Overrides the detected origin (used by tests and SSR). */
   origin?: string;
   /** Called whenever the overlay opens or closes. */
   onOpenChange?: (open: boolean) => void;
+}
+
+export interface ShareDestinationOptions {
+  /** Absolute URL to share instead of the target's canonical profile URL. */
+  url?: string;
+  /** Custom message for both the file caption and WhatsApp link fallback. */
+  message?: string;
 }
 
 interface EventPayload {
@@ -75,6 +84,7 @@ function isAbortError(error: unknown): boolean {
 export function useShareProfile({
   target,
   source,
+  trackEvents = true,
   origin: originOverride,
   onOpenChange,
 }: UseShareProfileOptions) {
@@ -188,9 +198,10 @@ export function useShareProfile({
   /** Records an analytics event. Failures never surface to the user. */
   const recordEvent = useCallback(
     async (event: EventPayload) => {
+      if (!trackEvents) return;
       await recorderRef.current?.record(event);
     },
-    [],
+    [trackEvents],
   );
 
   const markCopied = useCallback(() => {
@@ -572,6 +583,7 @@ export function useShareProfile({
     async (
       destination: ShareDestination,
       targetOverride?: ShareProfileTarget,
+      options?: ShareDestinationOptions,
     ): Promise<void> => {
       const activeTarget = targetOverride
         ? {
@@ -587,9 +599,11 @@ export function useShareProfile({
           }
         : stableTarget;
 
-      const activeUrl = targetOverride
-        ? buildCanonicalProfileUrl(activeTarget, detectedOrigin)
-        : canonicalUrl;
+      const activeUrl =
+        options?.url ??
+        (targetOverride
+          ? buildCanonicalProfileUrl(activeTarget, detectedOrigin)
+          : canonicalUrl);
 
       const targetHasCanonicalUrl = activeUrl.length > 0;
 
@@ -616,6 +630,7 @@ export function useShareProfile({
             const plan = planWhatsAppShare({
               target: activeTarget,
               url: activeUrl,
+              message: options?.message,
               canShareFiles: canShareFilesSync(),
             });
 

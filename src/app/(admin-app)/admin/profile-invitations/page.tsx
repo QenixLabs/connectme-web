@@ -51,6 +51,8 @@ import {
   type ProfileInvitationRow,
   type ProfileInvitationSummary,
 } from "@/lib/api/profile-extraction";
+import { useShareProfile } from "@/hooks/use-share-profile";
+import type { ShareProfileTarget } from "@/lib/share";
 import { ProfileWorkflowNav } from "@/components/admin/profile-workflow-nav";
 import { InvitationProfilePreview } from "./InvitationProfilePreview";
 
@@ -165,6 +167,11 @@ function downloadCsv(rows: ProfileInvitationRow[]) {
 }
 
 export default function ProfileInvitationsPage() {
+  const invitationShare = useShareProfile({
+    target: { role: "talent", slug: "invitation", name: "Talent" },
+    source: "admin_profile_invitation",
+    trackEvents: false,
+  });
   const [activeTab, setActiveTab] = useState("all");
   const [summary, setSummary] = useState<ProfileInvitationSummary | null>(null);
   const [pageData, setPageData] = useState<{
@@ -375,17 +382,22 @@ export default function ProfileInvitationsPage() {
       if (action === "resend") runConfirmed("Resend invitation?", `Send another invitation email to ${record.email ?? "the saved recipient"}?`, () => runAction(async () => { await profileInvitationApi.resend(record._id); toast.success("Invitation resent."); }));
       if (action === "regenerate") runConfirmed("Generate a new invitation link?", "The current link will stop working and a new link will be emailed.", () => runAction(async () => { await profileInvitationApi.regenerate(record._id); toast.success("New invitation link generated and sent."); }));
       if (action === "whatsapp") {
-        const shareWindow = window.open("about:blank", "_blank");
-        if (!shareWindow) throw new Error("Allow pop-ups to share the invitation via WhatsApp.");
-        shareWindow.opener = null;
-        try {
-          const { claim_url } = await profileInvitationApi.whatsappShare(record._id);
-          const message = `Hi ${record.talent_name}, your Morporfiil profile is ready. Claim it here: ${claim_url}`;
-          shareWindow.location.href = `https://wa.me/?text=${encodeURIComponent(message)}`;
-        } catch (requestError) {
-          shareWindow.close();
-          throw requestError;
-        }
+        if (invitationShare.isBusy) return;
+        const { claim_url } = await profileInvitationApi.whatsappShare(record._id);
+        if (!claim_url) throw new Error("The invitation claim link could not be created.");
+
+        const message = `Hi ${record.talent_name}, your Morporfiil profile is ready. Claim it here: ${claim_url}`;
+        const target: ShareProfileTarget = {
+          role: "talent" as const,
+          slug: record.profile_id || record._id,
+          name: record.talent_name,
+          headline: record.profession,
+          photoUrl: record.profile_photo ?? undefined,
+        };
+        await invitationShare.shareDestination("whatsapp", target, {
+          url: claim_url,
+          message,
+        });
       }
       if (action === "extend") runConfirmed("Extend invitation expiry?", "Add 7 days to this invitation's expiration date.", () => runAction(async () => { await profileInvitationApi.extend(record._id, 7); toast.success("Invitation expiry extended by 7 days."); }));
       if (action === "revoke") runConfirmed("Revoke invitation?", "The invitation link and any in-progress claim session will stop working.", () => runAction(async () => { await profileInvitationApi.revoke(record._id); toast.success("Invitation revoked."); }));

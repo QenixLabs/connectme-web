@@ -69,6 +69,7 @@ export interface ProfileQueueItem {
   _id: string;
   recipient_email: string | null;
   profile_photo_path: string | null;
+  portfolio_photo_paths?: string[];
   banner_path: string | null;
   status: "queued" | "processing" | "completed" | "failed" | "needs_review";
   attempt_count: number;
@@ -147,6 +148,11 @@ export const profileExtractionApi = {
     (await apiClient.get("/admin/profile-queue")).data,
   retryQueueItem: async (id: string): Promise<ProfileQueueItem> =>
     (await apiClient.post(`/admin/profile-queue/${encodeURIComponent(id)}/retry`)).data,
+  saveQueueDraft: async (
+    id: string,
+    payload: ExtractedProfile & { recipient_email?: string },
+  ): Promise<ProfileDraft> =>
+    (await apiClient.post(`/admin/profile-queue/${encodeURIComponent(id)}/draft`, payload)).data,
   reviewQueueItem: async (id: string, recipient_email: string): Promise<ProfileQueueItem> =>
     (await apiClient.post(`/admin/profile-queue/${encodeURIComponent(id)}/review`, { recipient_email })).data,
   createDraft: async (payload: ExtractedProfile & { recipient_email?: string }): Promise<ProfileDraft> =>

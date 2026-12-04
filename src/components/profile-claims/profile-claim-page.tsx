@@ -270,6 +270,9 @@ export function ProfileClaimPage() {
     setBusy(true);
     setError("");
     try {
+      if (!phone.trim()) {
+        throw new Error("Please enter your phone number to claim this profile.");
+      }
       const usernameCandidate = username.trim();
       if (!/^[a-zA-Z0-9]{6,20}$/.test(usernameCandidate)) {
         throw new Error("Choose a 6-20 character username using letters and numbers.");

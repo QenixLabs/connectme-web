@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { CheckCircle2, Clock3, ExternalLink, Loader2, Plus, RotateCcw, Upload, XCircle } from "lucide-react";
+import { CheckCircle2, Clock3, ExternalLink, Loader2, Pencil, Plus, RotateCcw, Upload, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,6 +26,7 @@ interface QueueEntry {
   id: number;
   sourceText: string;
   photos: File[];
+  profilePhotoIndex: number;
   banner: File | null;
   bannerPreset: string;
 }
@@ -35,9 +36,75 @@ function createEntry(): QueueEntry {
     id: Date.now() + Math.random(),
     sourceText: "",
     photos: [],
+    profilePhotoIndex: 0,
     banner: null,
     bannerPreset: "",
   };
+}
+
+function randomBannerPreset(): string {
+  const index = Math.floor(Math.random() * PROFILE_BANNER_PRESETS.length);
+  return PROFILE_BANNER_PRESETS[index]?.url ?? "";
+}
+
+function PhotoPreviews({
+  photos,
+  profilePhotoIndex,
+  onSelect,
+  disabled,
+}: {
+  photos: File[];
+  profilePhotoIndex: number;
+  onSelect: (index: number) => void;
+  disabled: boolean;
+}) {
+  if (photos.length === 0) return null;
+
+  return (
+    <div className="grid grid-cols-2 gap-3 pt-1 sm:grid-cols-3">
+      {photos.map((photo, index) => (
+        <button
+          key={`${photo.name}-${photo.lastModified}-${index}`}
+          type="button"
+          aria-label={`Select ${photo.name} as profile photo`}
+          aria-pressed={profilePhotoIndex === index}
+          onClick={() => onSelect(index)}
+          disabled={disabled}
+          className={`space-y-1.5 rounded-lg border p-1.5 text-left disabled:cursor-not-allowed disabled:opacity-50 ${
+            profilePhotoIndex === index ? "border-primary ring-2 ring-primary/20" : ""
+          }`}
+        >
+          <span className="relative block aspect-square overflow-hidden rounded-md bg-muted">
+            <PhotoPreviewImage photo={photo} />
+          </span>
+          <span className="block truncate px-1 text-xs" title={photo.name}>{photo.name}</span>
+          <span className="block px-1 text-[11px] font-medium text-primary">
+            {profilePhotoIndex === index ? "Profile photo" : "Use as profile photo"}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function PhotoPreviewImage({ photo }: { photo: File }) {
+  const [previewUrl, setPreviewUrl] = useState("");
+  const [previewError, setPreviewError] = useState(false);
+
+  useEffect(() => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") setPreviewUrl(reader.result);
+    };
+    reader.onerror = () => setPreviewError(true);
+    reader.readAsDataURL(photo);
+    return () => reader.abort();
+  }, [photo]);
+
+  if (previewError) return <span className="flex h-full items-center justify-center text-xs text-muted-foreground">Preview unavailable</span>;
+  if (!previewUrl) return null;
+
+  return <Image src={previewUrl} alt={photo.name} fill unoptimized className="object-cover" />;
 }
 
 function fileError(file: File | null): string | null {
@@ -130,14 +197,20 @@ export default function ProfileQueuePage() {
       for (const entry of entries) {
         const photos: ProfileMediaUpload[] = [];
         for (const file of entry.photos) photos.push(await profileExtractionApi.uploadMedia(file));
+        const selectedPhotoIndex =
+          entry.profilePhotoIndex >= 0 && entry.profilePhotoIndex < photos.length
+            ? entry.profilePhotoIndex
+            : 0;
+        const profilePhoto = photos[selectedPhotoIndex];
         let bannerFile = entry.banner;
-        if (!bannerFile && entry.bannerPreset) {
-          const response = await fetch(entry.bannerPreset);
+        const bannerPreset = entry.bannerPreset || (bannerFile ? "" : randomBannerPreset());
+        if (!bannerFile && bannerPreset) {
+          const response = await fetch(bannerPreset);
           if (!response.ok) throw new Error("Could not load the selected banner preset.");
           const blob = await response.blob();
           bannerFile = new File(
             [blob],
-            entry.bannerPreset.split("/").pop() || "profile-banner.webp",
+            bannerPreset.split("/").pop() || "profile-banner.webp",
             { type: blob.type },
           );
         }
@@ -146,8 +219,14 @@ export default function ProfileQueuePage() {
           : null;
         submitted.push({
           source_text: entry.sourceText.trim(),
-          ...(photos[0] ? { profile_photo_path: photos[0].path } : {}),
-          ...(photos.length > 1 ? { portfolio_photo_paths: photos.slice(1).map((photo) => photo.path) } : {}),
+          ...(profilePhoto ? { profile_photo_path: profilePhoto.path } : {}),
+          ...(photos.length > 1
+            ? {
+                portfolio_photo_paths: photos
+                  .filter((_, photoIndex) => photoIndex !== selectedPhotoIndex)
+                  .map((photo) => photo.path),
+              }
+            : {}),
           ...(banner ? { banner_path: banner.path } : {}),
         });
       }
@@ -245,21 +324,34 @@ export default function ProfileQueuePage() {
 
               <div className="grid gap-4">
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="space-y-1.5 text-sm">
-                    <span className="font-medium">Photos (up to {MAX_PHOTOS})</span>
-                    <Input
-                      type="file"
-                      multiple
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={(event) => updateEntry(entry.id, { photos: Array.from(event.target.files ?? []) })}
-                      disabled={busy}
-                    />
+                  <div className="space-y-1.5 text-sm">
+                    <label className="block space-y-1.5">
+                      <span className="font-medium">Photos (up to {MAX_PHOTOS})</span>
+                      <Input
+                        type="file"
+                        multiple
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={(event) =>
+                          updateEntry(entry.id, {
+                            photos: Array.from(event.target.files ?? []),
+                            profilePhotoIndex: 0,
+                          })
+                        }
+                        disabled={busy}
+                      />
+                    </label>
                     {entry.photos.length > 0 && (
                       <span className="block truncate text-xs text-muted-foreground">
-                        {entry.photos.length} selected · first is profile photo; the rest are portfolio photos
+                        {entry.photos.length} selected · choose which image to use as the profile photo
                       </span>
                     )}
-                  </label>
+                    <PhotoPreviews
+                      photos={entry.photos}
+                      profilePhotoIndex={entry.profilePhotoIndex}
+                      onSelect={(profilePhotoIndex) => updateEntry(entry.id, { profilePhotoIndex })}
+                      disabled={busy}
+                    />
+                  </div>
                   <div className="space-y-1.5 text-sm">
                     <span className="font-medium">Banner</span>
                     <p className="text-xs text-muted-foreground">Choose a preset or upload an image.</p>
@@ -371,8 +463,33 @@ export default function ProfileQueuePage() {
                             {item.source_text || "Source text is unavailable for this item."}
                           </pre>
                         </details>
+                        {item.profile_draft_id && (
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-sm text-muted-foreground">
+                              Complete required profile fields in the saved draft before retrying.
+                            </p>
+                            <Button asChild type="button" size="sm" variant="outline">
+                              <Link
+                                href={`/admin/profile-extraction?id=${encodeURIComponent(item.profile_draft_id)}`}
+                              >
+                                Edit profile <Pencil className="ml-1.5 size-3.5" />
+                              </Link>
+                            </Button>
+                          </div>
+                        )}
+                        {!item.profile_draft_id && (
+                          <Button asChild type="button" size="sm" variant="outline">
+                            <Link
+                              href={`/admin/profile-extraction?queueItemId=${encodeURIComponent(item._id)}`}
+                            >
+                              Edit profile <Pencil className="ml-1.5 size-3.5" />
+                            </Link>
+                          </Button>
+                        )}
                         <label className="block space-y-1.5 text-sm">
-                          <span className="font-medium">Recipient email (needed to resume)</span>
+                          <span className="font-medium">
+                            Recipient email{item.recipient_email ? "" : " (needed to resume)"}
+                          </span>
                           <Input
                             type="email"
                             value={reviewEmails[item._id] ?? item.recipient_email ?? ""}
@@ -388,12 +505,26 @@ export default function ProfileQueuePage() {
                           disabled={retryingId === item._id}
                         >
                           {retryingId === item._id ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
-                          Save email and retry
+                          {item.recipient_email ? "Retry with saved email" : "Save email and retry"}
                         </Button>
                       </div>
                     )}
                   </div>
                   <div className="flex items-center gap-2">
+                    {item.status === "failed" && (
+                      <Button asChild size="sm" variant="outline">
+                        <Link
+                          href={
+                            item.profile_draft_id
+                              ? `/admin/profile-extraction?id=${encodeURIComponent(item.profile_draft_id)}`
+                              : `/admin/profile-extraction?queueItemId=${encodeURIComponent(item._id)}`
+                          }
+                        >
+                          <Pencil className="mr-1.5 size-3.5" />
+                          Edit profile
+                        </Link>
+                      </Button>
+                    )}
                     <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium capitalize ${statusStyle(item.status)}`}>
                       {item.status === "completed" && <CheckCircle2 className="size-3.5" />}
                       {item.status === "processing" && <Loader2 className="size-3.5 animate-spin" />}

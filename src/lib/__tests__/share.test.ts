@@ -437,6 +437,19 @@ describe("whatsapp share plan", () => {
     expect(message).toContain(url);
   });
 
+  it("uses a custom invitation message for both the card and WhatsApp fallback", () => {
+    const message = `Hi Asha, claim your profile: ${url}`;
+    const plan = planWhatsAppShare({
+      target: talent,
+      url,
+      message,
+      canShareFiles: false,
+    });
+
+    expect(plan.text).toBe(message);
+    expect(decodeURIComponent(plan.link.split("text=")[1])).toBe(message);
+  });
+
   it("keeps the fallback link free of a local address", () => {
     const plan = planWhatsAppShare({
       target: talent,
