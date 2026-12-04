@@ -25,6 +25,7 @@ import {
   FileText,
   WandSparkles,
   MailCheck,
+  ListPlus,
 } from "lucide-react";
 import { useAuthStore } from "@/providers/auth-store-provider";
 import { canAccessAdminPermission } from "@/lib/admin-access";
@@ -68,12 +69,18 @@ const navigation = [
       { label: "Users", href: "/admin/users", icon: Users, permission: "users.view" },
       { label: "Free upgrades", href: "/admin/free-upgrades", icon: Gift, permission: "subscriptions.manage" },
       { label: "Talent overview", href: "/admin/talents", icon: Users, permission: "users.view" },
-      { label: "AI profile extraction", href: "/admin/profile-extraction", icon: WandSparkles, permission: "profile_extraction.manage" },
-      { label: "Profile Invitations", href: "/admin/profile-invitations", icon: MailCheck, permission: "profile_extraction.manage" },
       { label: "Provider overview", href: "/admin/providers", icon: Users, permission: "users.view" },
       { label: "Recruiter overview", href: "/admin/recruiters", icon: Users, permission: "users.view" },
       { label: "Bulk Moderation", href: "/admin/moderation", icon: Gavel, permission: ["moderation.warn", "moderation.suspend", "moderation.ban", "moderation.unrestrict", "moderation.mark_safe"] },
       { label: "Verifications", href: "/admin/verifications", icon: ShieldCheck, permission: "verifications.view" },
+    ],
+  },
+  {
+    title: "Profile extraction",
+    items: [
+      { label: "AI profile extraction", href: "/admin/profile-extraction", icon: WandSparkles, permission: "profile_extraction.manage" },
+      { label: "Profile Queue", href: "/admin/profile-queue", icon: ListPlus, permission: "profile_extraction.manage" },
+      { label: "Profile Invitations", href: "/admin/profile-invitations", icon: MailCheck, permission: "profile_extraction.manage" },
     ],
   },
   {
@@ -107,6 +114,7 @@ const pageTitles: Record<string, string> = {
   "/admin/free-upgrades": "Free upgrades",
   "/admin/talents": "Talent overview",
   "/admin/profile-extraction": "AI profile extraction",
+  "/admin/profile-queue": "Profile Queue",
   "/admin/profile-invitations": "Profile Invitations",
   "/admin/providers": "Provider overview",
   "/admin/recruiters": "Recruiter overview",
@@ -152,6 +160,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const router = useRouter();
   const pathname = usePathname();
   const { user, hasHydrated, logout } = useAuthStore();
+  const hasPageAccess = user?.role === "admin"
+    && canAccessAdminPermission(user, permissionForPath(pathname));
 
   useEffect(() => {
     if (!hasHydrated) return;
@@ -159,16 +169,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       router.push("/auth/login");
       return;
     }
-    const requiredPermission = permissionForPath(pathname);
-    if (!canAccessAdminPermission(user, requiredPermission)) router.replace(firstAccessiblePath(user));
-  }, [hasHydrated, user, pathname, router]);
+    if (!hasPageAccess) router.replace(firstAccessiblePath(user));
+  }, [hasHydrated, user, pathname, hasPageAccess, router]);
 
   const handleLogout = useCallback(async () => {
     await logout();
     router.push("/auth/login");
   }, [logout, router]);
 
-  if (!hasHydrated || !user || user.role !== "admin") {
+  if (!hasHydrated || !user || user.role !== "admin" || !hasPageAccess) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="animate-pulse text-muted-foreground text-sm">Loading...</div>

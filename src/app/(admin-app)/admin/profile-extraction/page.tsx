@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TalentProfileView } from "@/components/talent-profile/TalentProfileView";
+import { ProfileWorkflowNav } from "@/components/admin/profile-workflow-nav";
 import {
   getApiErrorMessage,
 } from "@/lib/api/client";
@@ -37,6 +38,7 @@ import type {
 } from "@/lib/api/talent";
 import {
   profileExtractionApi,
+  getProfileExtractionErrorMessage,
   type ExtractedProfile,
   type ProfileDraft,
 } from "@/lib/api/profile-extraction";
@@ -44,6 +46,7 @@ import {
   PROFILE_EXTRACTION_PREVIEW_STORAGE_PREFIX,
   type ProfileExtractionPreviewData,
 } from "@/lib/profile-extraction-preview";
+import { PROFILE_BANNER_PRESETS } from "@/lib/profile-banners";
 
 interface ProfileMedia {
   id: string;
@@ -51,20 +54,6 @@ interface ProfileMedia {
   url: string;
   name: string;
 }
-
-const BANNER_PRESETS = [
-  { label: "Purple Waves", url: "/images/profile-banners/purple-blue-wave.webp" },
-  { label: "Emerald Waves", url: "/images/profile-banners/emerald-wave.webp" },
-  { label: "Cinema Spotlight", url: "/images/profile-banners/cinema-stage.webp" },
-  { label: "Lavender Waves", url: "/images/profile-banners/lavender-wave.webp" },
-  { label: "Golden Waves", url: "/images/profile-banners/golden-wave.webp" },
-  { label: "Midnight Waves", url: "/images/profile-banners/midnight-wave.webp" },
-  { label: "Teal Network", url: "/images/profile-banners/teal-network.webp" },
-  { label: "Sunset", url: "/images/profile-banners/sunset-wave.webp" },
-  { label: "Mint Waves", url: "/images/profile-banners/mint-wave.webp" },
-  { label: "Sky Geometry", url: "/images/profile-banners/sky-geometric.webp" },
-  { label: "Coral Waves", url: "/images/profile-banners/coral-wave.webp" },
-];
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const MAX_MEDIA_ITEMS = 20;
@@ -209,6 +198,7 @@ export default function ProfileExtractionAdminPage() {
   const [checkingSuggestedUsername, setCheckingSuggestedUsername] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+  const [extractionError, setExtractionError] = useState("");
   const [extractState, setExtractState] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [hasManualEdits, setHasManualEdits] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -318,6 +308,7 @@ export default function ProfileExtractionAdminPage() {
     setClaimUrl("");
     setEmailConfirmed(false);
     setError("");
+    setExtractionError("");
     setHasManualEdits(false);
     setExtractState("success");
     setBannerSelection(text(value.profile.hero_background));
@@ -329,6 +320,7 @@ export default function ProfileExtractionAdminPage() {
     }
     setExtractState("loading");
     setError("");
+    setExtractionError("");
     setBusy(true);
     try {
       const result = await profileExtractionApi.extract(source.trim());
@@ -336,7 +328,7 @@ export default function ProfileExtractionAdminPage() {
       toast.success("Profile information extracted. Review and edit before saving.");
     } catch (extractError) {
       setExtractState("error");
-      setError(getApiErrorMessage(extractError, "Profile extraction failed. Your edits and uploaded images were kept."));
+      setExtractionError(getProfileExtractionErrorMessage(extractError));
     } finally {
       setBusy(false);
     }
@@ -595,6 +587,7 @@ export default function ProfileExtractionAdminPage() {
     setBannerSelection("");
     setHasManualEdits(false);
     setError("");
+    setExtractionError("");
     setExtractState("idle");
   };
 
@@ -829,16 +822,18 @@ export default function ProfileExtractionAdminPage() {
   ].filter((field): field is string => Boolean(field));
 
   return (
-    <div className="space-y-5 pb-24">
-      <header>
-        <p className="text-sm text-muted-foreground">Admin / Management</p>
-        <h1 className="text-2xl font-semibold tracking-tight">Profile extraction</h1>
-        <p className="mt-1 max-w-4xl text-sm text-muted-foreground">
-          Extract and edit a private profile draft. Media and text are managed independently. Nothing becomes an account or public profile until the talent verifies their email, accepts the terms, and claims it.
-        </p>
+    <div className="space-y-6 pb-24">
+      <header className="space-y-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Profile extraction</h1>
+          <p className="mt-1 max-w-4xl text-sm text-muted-foreground">
+            Extract and edit a private profile draft. Media and text are managed independently. Nothing becomes an account or public profile until the talent verifies their email, accepts the terms, and claims it.
+          </p>
+        </div>
+        <ProfileWorkflowNav activeStep={1} />
       </header>
 
-      <div className="grid items-start gap-4 lg:grid-cols-2 xl:grid-cols-[3fr_3fr_4fr]">
+      <div className="grid items-start gap-5 lg:grid-cols-2">
         <section className="min-w-0 rounded-xl border bg-card p-4">
           <PanelHeading title="1. Profile information" subtitle="Paste unstructured details and regenerate after review." />
           <label htmlFor="profile-source" className="mt-4 block text-sm font-medium">
@@ -868,7 +863,10 @@ export default function ProfileExtractionAdminPage() {
               <p className="flex items-center gap-2 text-sm text-emerald-700"><CheckCircle2 className="size-4" /> Extraction ready for review.</p>
             )}
             {extractState === "error" && (
-              <p className="flex items-center gap-2 text-sm text-destructive"><AlertCircle className="size-4" /> Extraction failed. Existing edits and uploaded media were preserved.</p>
+              <p role="alert" className="flex items-start gap-2 text-sm text-destructive">
+                <AlertCircle className="mt-0.5 size-4 shrink-0" />
+                <span>{extractionError}</span>
+              </p>
             )}
           </div>
           <div className="mt-2 rounded-lg border bg-muted/30 p-3 text-xs text-muted-foreground">
@@ -948,7 +946,7 @@ export default function ProfileExtractionAdminPage() {
             <h3 className="text-sm font-semibold">Profile banner</h3>
             <p className="mt-1 text-xs text-muted-foreground">Choose a preset or use one of your uploaded images.</p>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              {BANNER_PRESETS.map((preset) => (
+              {PROFILE_BANNER_PRESETS.map((preset) => (
                 <button key={preset.url} type="button" onClick={() => { setBannerSelection(preset.url); setHasManualEdits(true); }} className={`relative h-16 overflow-hidden rounded-md border text-left ${effectiveBanner === preset.url ? "border-primary ring-2 ring-primary/20" : ""}`}>
                   <Image src={preset.url} alt="" fill unoptimized className="object-cover" />
                   <span className="absolute inset-x-0 bottom-0 bg-black/55 px-2 py-1 text-[10px] font-medium text-white">{preset.label}</span>
@@ -965,7 +963,7 @@ export default function ProfileExtractionAdminPage() {
           </div>
         </section>
 
-        <section className="min-w-0 rounded-xl border bg-card p-4">
+        <section className="min-w-0 rounded-xl border bg-card p-4 lg:col-span-2">
           <PanelHeading title="3. Live profile preview" subtitle="Preview updates as you edit profile details or media." />
           <div className="mt-3 flex justify-end">
             <Button

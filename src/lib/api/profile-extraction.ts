@@ -1,4 +1,37 @@
-import { apiClient } from "./client";
+import { apiClient, getApiErrorMessage } from "./client";
+
+export function getProfileExtractionErrorMessage(error: unknown): string {
+  const message = getApiErrorMessage(error, "");
+  const details: Record<string, string> = {
+    "profile.professions must be an array of supported profession labels":
+      "The AI returned a profession in an unsupported format or used a profession that isn't in the supported list.",
+    "profile.specialties must be an array of supported specialty labels":
+      "The AI returned a specialty in an unsupported format or used a specialty that isn't in the supported list.",
+    "profile.preferred_cities must be an array of strings":
+      "The AI returned preferred cities in an unexpected format.",
+    "profile.accents must be an array of strings":
+      "The AI returned accents in an unexpected format.",
+    "Profile collections must contain strings":
+      "The AI returned professions, specialties, preferred cities, or accents in an unexpected format.",
+    "Groq returned invalid JSON":
+      "The AI returned a response that could not be read. Try extracting again.",
+    "Groq returned an empty profile":
+      "The AI did not return any profile details. Check the source text and try again.",
+    "Groq response exceeded its completion limit":
+      "The source contains more detail than the AI could process in one response. Try shortening it.",
+    "Unable to extract a profile right now":
+      "The extraction service is temporarily unavailable. Try again shortly.",
+  };
+  const detail = details[message];
+
+  if (detail) {
+    return `${detail} Check that the source text clearly supports the profile details, then try again. Your existing edits and uploaded media were preserved.`;
+  }
+  if (message) {
+    return `Profile extraction couldn't complete: ${message}. Your existing edits and uploaded media were preserved.`;
+  }
+  return "Profile extraction failed. Check the source text and try again. Your existing edits and uploaded media were preserved.";
+}
 
 export interface ExtractedProfile {
   contact_details: { email: string | null; phone: string | null };
@@ -30,6 +63,27 @@ export interface ProfileDraft extends ExtractedProfile {
 export interface ProfileMediaUpload {
   path: string;
   url: string;
+}
+
+export interface ProfileQueueItem {
+  _id: string;
+  recipient_email: string | null;
+  profile_photo_path: string | null;
+  banner_path: string | null;
+  status: "queued" | "processing" | "completed" | "failed" | "needs_review";
+  attempt_count: number;
+  profile_draft_id: string | null;
+  last_error: string | null;
+  source_text?: string;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface ProfileQueueSubmission {
+  source_text: string;
+  profile_photo_path?: string;
+  portfolio_photo_paths?: string[];
+  banner_path?: string;
 }
 
 export interface ProfileInvitationRow {
@@ -87,6 +141,14 @@ export const profileExtractionApi = {
   },
   signMedia: async (paths: string[]): Promise<ProfileMediaUpload[]> =>
     (await apiClient.post("/admin/profile-extraction/media/sign", { paths })).data,
+  addToQueue: async (entries: ProfileQueueSubmission[]): Promise<ProfileQueueItem[]> =>
+    (await apiClient.post("/admin/profile-queue", { entries })).data,
+  getQueue: async (): Promise<ProfileQueueItem[]> =>
+    (await apiClient.get("/admin/profile-queue")).data,
+  retryQueueItem: async (id: string): Promise<ProfileQueueItem> =>
+    (await apiClient.post(`/admin/profile-queue/${encodeURIComponent(id)}/retry`)).data,
+  reviewQueueItem: async (id: string, recipient_email: string): Promise<ProfileQueueItem> =>
+    (await apiClient.post(`/admin/profile-queue/${encodeURIComponent(id)}/review`, { recipient_email })).data,
   createDraft: async (payload: ExtractedProfile & { recipient_email?: string }): Promise<ProfileDraft> =>
     (await apiClient.post("/admin/profile-extraction/drafts", payload)).data,
   getDrafts: async (): Promise<ProfileDraft[]> =>

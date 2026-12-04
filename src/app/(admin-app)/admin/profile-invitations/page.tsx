@@ -51,6 +51,7 @@ import {
   type ProfileInvitationRow,
   type ProfileInvitationSummary,
 } from "@/lib/api/profile-extraction";
+import { ProfileWorkflowNav } from "@/components/admin/profile-workflow-nav";
 import { InvitationProfilePreview } from "./InvitationProfilePreview";
 
 type InvitationDetail = ProfileInvitationRow & {
@@ -481,10 +482,13 @@ export default function ProfileInvitationsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Profile Invitations</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Manage claim invitations and track profile activation.</p>
-      </div>
+      <header className="space-y-3">
+        <div>
+          <h1 className="text-2xl font-semibold">Profile Invitations</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Manage claim invitations and track profile activation.</p>
+        </div>
+        <ProfileWorkflowNav activeStep={3} />
+      </header>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {summary ? stats.map(([label, value, Icon]) => (
@@ -494,7 +498,17 @@ export default function ProfileInvitationsPage() {
               <Icon className="size-5 text-muted-foreground" />
             </CardContent>
           </Card>
-        )) : Array.from({ length: 8 }, (_, index) => <Card key={index}><CardContent className="p-4"><p className="text-sm text-muted-foreground">Loading invitation metrics…</p></CardContent></Card>)}
+        )) : Array.from({ length: 8 }, (_, index) => (
+          <Card key={index} aria-hidden="true">
+            <CardContent className="flex items-center justify-between p-4">
+              <div className="space-y-2">
+                <div className="h-3 w-28 animate-pulse rounded bg-muted" />
+                <div className="h-7 w-16 animate-pulse rounded bg-muted" />
+              </div>
+              <div className="size-5 animate-pulse rounded bg-muted" />
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -542,8 +556,8 @@ export default function ProfileInvitationsPage() {
             </div>
           )}
 
-          <div className="overflow-x-auto rounded-lg border">
-            <table className="w-full min-w-[1500px] text-left text-sm">
+          <div className="overflow-x-auto overscroll-x-contain rounded-lg border">
+            <table className="w-full min-w-[1280px] text-left text-sm">
               <thead className="bg-muted/50 text-xs text-muted-foreground">
                 <tr>
                   <th className="p-3"><input type="checkbox" aria-label="Select all unclaimed on this page" checked={allCurrentSelected} onChange={toggleAllCurrent} /></th>

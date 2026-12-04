@@ -57,8 +57,8 @@ const GROUPS: PermissionGroup[] = [
     { value: "portfolio.view", label: "View portfolio queue", description: "Read portfolio items awaiting review.", allows: ["View talent portfolios and pending items"] },
     { value: "portfolio.review", label: "Review portfolio items", description: "Approve or reject portfolio items.", allows: ["Approve items", "Reject items with a reason"] },
   ]},
-  { name: "Profile extraction", description: "Manage private AI-assisted profile drafts.", permissions: [
-    { value: "profile_extraction.manage", label: "Manage profile extraction and invitations", description: "Extract, edit, upload media for, and save private profile drafts; manage invitation and claim activity.", allows: ["Use AI extraction and draft media uploads", "Create and manage private profile drafts, invitations, and claims"] },
+  { name: "Profile extraction", description: "Manage private AI-assisted profile drafts and queue processing.", permissions: [
+    { value: "profile_extraction.manage", label: "Manage profile extraction, queue, and invitations", description: "Extract profiles, upload media, manage background queue items and private drafts, and manage invitation and claim activity.", allows: ["Use AI extraction and draft media uploads", "Queue bulk profile processing", "Create and manage private profile drafts, invitations, and claims"] },
   ]},
 ];
 
