@@ -22,6 +22,7 @@ import {
   type ShareEventType,
   type ShareMethod,
   type ShareProfileTarget,
+  type WhatsAppSharePlan,
 } from "@/lib/share";
 import {
   downloadBlob,
@@ -57,6 +58,12 @@ export interface ShareDestinationOptions {
   url?: string;
   /** Custom message for both the file caption and WhatsApp link fallback. */
   message?: string;
+}
+
+export interface PreparedWhatsAppShare extends WhatsAppSharePlan {
+  file: File | null;
+  target: ShareProfileTarget;
+  url: string;
 }
 
 interface EventPayload {
@@ -400,6 +407,112 @@ export function useShareProfile({
       }
     },
     [buildCardFile, canonicalUrl],
+  );
+
+  const prepareWhatsAppShare = useCallback(
+    async (
+      customTarget: ShareProfileTarget,
+      url: string,
+      message: string,
+    ): Promise<PreparedWhatsAppShare> => {
+      let file: File | null = null;
+      try {
+        file = await buildCardFile(customTarget, url);
+      } catch {
+        toast.error("Couldn't prepare the profile card. You can still share the invitation link.");
+      }
+
+      const plan = planWhatsAppShare({
+        target: customTarget,
+        url,
+        message,
+        canShareFiles: file ? canShareFiles([file]) : false,
+      });
+
+      return { ...plan, file, target: customTarget, url };
+    },
+    [buildCardFile],
+  );
+
+  const sharePreparedWhatsApp = useCallback(
+    async (prepared: PreparedWhatsAppShare): Promise<boolean> => {
+      if (isBusy || prepared.mode !== "file" || !prepared.file) return false;
+
+      try {
+        const captionText = prepared.text.includes(prepared.url)
+          ? prepared.text
+          : `${prepared.text}\n${prepared.url}`;
+        const sharePromise = navigator.share({
+          files: [prepared.file],
+          text: captionText,
+        });
+        setIsBusy(true);
+        setError(null);
+        setStatus(null);
+        await sharePromise;
+
+        const feedback = buildWhatsAppShareFeedback("shared");
+        void recordEvent({
+          type: SHARE_EVENT_TYPES.destinationSelected,
+          destination: "whatsapp",
+          method: "file",
+        });
+        setStatus(feedback.message);
+        setOfferLinkCopy(feedback.offerCopy);
+        if (feedback.message) toast.info(feedback.message);
+        return true;
+      } catch (error) {
+        if (isAbortError(error)) return false;
+
+        const feedback = buildWhatsAppShareFeedback("failed");
+        void recordEvent({
+          type: SHARE_EVENT_TYPES.attemptFailed,
+          destination: "whatsapp",
+          method: "file",
+        });
+        setError("Could not open the share sheet. You can still open WhatsApp with the link.");
+        setOfferLinkCopy(feedback.offerCopy);
+        toast.error("Could not open the share sheet. Use Open WhatsApp with link instead.");
+        return false;
+      } finally {
+        setIsBusy(false);
+      }
+    },
+    [isBusy, recordEvent],
+  );
+
+  const openPreparedWhatsAppLink = useCallback(
+    (prepared: PreparedWhatsAppShare): boolean => {
+      try {
+        const popup = window.open("about:blank", "_blank");
+        if (!popup) {
+          toast.error("Your browser blocked the WhatsApp tab. Copy the invitation message instead.");
+          return false;
+        }
+
+        popup.opener = null;
+        popup.location.href = prepared.link;
+        if (prepared.file) {
+          downloadBlob(prepared.file, shareCardFileName(prepared.target));
+        }
+
+        void recordEvent({
+          type: SHARE_EVENT_TYPES.destinationSelected,
+          destination: "whatsapp",
+          method: "external_link",
+        });
+        toast.info(prepared.file
+          ? "WhatsApp opened. The profile card was downloaded to attach."
+          : "WhatsApp opened with the invitation link.");
+        return true;
+      } catch (error) {
+        toast.error(error instanceof Error
+          ? `Could not open WhatsApp: ${error.message}`
+          : "Could not open WhatsApp. Copy the invitation message instead.");
+        return false;
+      }
+    },
+    [recordEvent],
   );
 
   /**
@@ -780,6 +893,9 @@ export function useShareProfile({
     copyLink,
     shareNative,
     shareDestination,
+    prepareWhatsAppShare,
+    sharePreparedWhatsApp,
+    openPreparedWhatsAppLink,
     downloadCard,
   };
 }

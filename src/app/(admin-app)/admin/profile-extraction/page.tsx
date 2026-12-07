@@ -21,6 +21,14 @@ import {
 import Image from "next/image";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { TalentProfileView } from "@/components/talent-profile/TalentProfileView";
 import { ProfileWorkflowNav } from "@/components/admin/profile-workflow-nav";
@@ -194,6 +202,7 @@ export default function ProfileExtractionAdminPage() {
   const [recipientEmail, setRecipientEmail] = useState("");
   const [emailConfirmed, setEmailConfirmed] = useState(false);
   const [claimUrl, setClaimUrl] = useState("");
+  const [createPromptOpen, setCreatePromptOpen] = useState(false);
   const [media, setMedia] = useState<ProfileMedia[]>([]);
   const [profileImageId, setProfileImageId] = useState("");
   const [bannerSelection, setBannerSelection] = useState("");
@@ -860,6 +869,7 @@ export default function ProfileExtractionAdminPage() {
       (language) => !text(language.name).trim() || !text(language.fluency).trim(),
     ) && "Language name and fluency (complete or remove incomplete entries)",
   ].filter((field): field is string => Boolean(field));
+  const recipientEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail.trim());
 
   return (
     <div className="space-y-6 pb-24">
@@ -1217,7 +1227,7 @@ export default function ProfileExtractionAdminPage() {
             <div className="mt-3 flex flex-wrap gap-2">
               <Button
                 size="sm"
-                disabled={busy || !draftId || requiredMissing.length > 0 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail.trim()) || !emailConfirmed}
+                disabled={busy || !draftId || requiredMissing.length > 0 || !recipientEmailValid || !emailConfirmed}
                 onClick={() => void saveDraft(false, true)}
               >
                 {busy ? <Loader2 className="mr-2 size-4 animate-spin" /> : <Link2 className="mr-2 size-4" />}
@@ -1248,18 +1258,58 @@ export default function ProfileExtractionAdminPage() {
             <Button variant="outline" disabled={busy || uploading || !extraction} onClick={() => void saveDraft()}><Save className="mr-2 size-4" /> Save Draft</Button>
             <Button
               disabled={busy || uploading || !extraction || requiredMissing.length > 0}
-              onClick={() => {
-                if (window.confirm("Create this validated private profile draft? It will not be public or accessible as an account until the talent claims it.")) {
-                  void saveDraft(true);
-                }
-              }}
+              onClick={() => setCreatePromptOpen(true)}
             >
-              {busy ? <Loader2 className="mr-2 size-4 animate-spin" /> :               <CheckCircle2 className="mr-2 size-4" />}
+              {busy ? <Loader2 className="mr-2 size-4 animate-spin" /> : <CheckCircle2 className="mr-2 size-4" />}
               Create Profile
             </Button>
           </div>
         </div>
       </div>
+
+      <Dialog open={createPromptOpen} onOpenChange={setCreatePromptOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Approve and send claim link?</DialogTitle>
+            <DialogDescription>
+              Create this private profile draft. You can also approve it and send the claim link
+              {recipientEmail.trim() ? ` to ${recipientEmail.trim()}` : " after entering a recipient email"}.
+              The profile stays private until the recipient claims it.
+            </DialogDescription>
+          </DialogHeader>
+          {!recipientEmailValid || !emailConfirmed ? (
+            <p className="text-sm text-muted-foreground">
+              To send the link now, enter a valid recipient email and confirm permission in the
+              invitation section.
+            </p>
+          ) : null}
+          <DialogFooter>
+            <Button variant="outline" disabled={busy} onClick={() => setCreatePromptOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="outline"
+              disabled={busy}
+              onClick={() => {
+                setCreatePromptOpen(false);
+                void saveDraft(true);
+              }}
+            >
+              Create draft only
+            </Button>
+            <Button
+              disabled={busy || uploading || !recipientEmailValid || !emailConfirmed}
+              onClick={() => {
+                setCreatePromptOpen(false);
+                void saveDraft(true, true);
+              }}
+            >
+              {busy ? <Loader2 className="mr-2 size-4 animate-spin" /> : <Link2 className="mr-2 size-4" />}
+              Approve and send claim link
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

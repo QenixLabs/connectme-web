@@ -22,18 +22,6 @@ function GoogleIcon() {
   );
 }
 
-function AppleIcon() {
-  return (
-    <svg className="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M17.05 12.5c-.02-2.1 1.72-3.12 1.8-3.17-.98-1.43-2.5-1.63-3.04-1.65-1.29-.14-2.54.77-3.2.77-.67 0-1.68-.75-2.76-.73-1.42.02-2.73.83-3.46 2.09-1.49 2.58-.38 6.37 1.05 8.46.72 1.02 1.55 2.16 2.65 2.12 1.07-.04 1.47-.68 2.75-.68 1.28 0 1.64.68 2.76.65 1.15-.02 1.87-1.03 2.57-2.06.81-1.17 1.15-2.3 1.17-2.36-.03-.01-2.26-.87-2.28-3.44Z"
-        fill="currentColor"
-      />
-      <path d="M15.02 6.43c.57-.69.95-1.64.85-2.59-.82.03-1.81.55-2.4 1.23-.52.6-.98 1.57-.86 2.49.91.07 1.84-.46 2.41-1.13Z" fill="currentColor" />
-    </svg>
-  );
-}
-
 function googleUrl(mode: "signup" | "signin", role?: "talent" | "recruiter" | "provider") {
   if (mode === "signup" && role) {
     return `${API_BASE_URL}/auth/google?intent=signup&role=${role}`;
@@ -76,20 +64,6 @@ export function SocialAuthButtons({ className, googleOnly = false, role, mode = 
             </>
           )}
         </button>
-        <button
-          type="button"
-          disabled
-          aria-disabled="true"
-          aria-label="Continue with Apple — coming soon"
-          title="Coming Soon"
-          className="mt-2 flex h-12 w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-xl border border-[#EDF1F8] bg-[#F7F8FC] text-[13px] font-semibold text-[#101333]/40"
-        >
-          <AppleIcon />
-          Continue with Apple
-          <span className="rounded-full bg-white px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[#8738FF]/80 ring-1 ring-[#E7DDFB]">
-            Coming Soon
-          </span>
-        </button>
       </div>
     );
   }
@@ -107,7 +81,7 @@ export function SocialAuthButtons({ className, googleOnly = false, role, mode = 
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 gap-2">
         <button
           type="button"
           onClick={handleGoogleLogin}
@@ -132,19 +106,6 @@ export function SocialAuthButtons({ className, googleOnly = false, role, mode = 
             />
           </svg>
           Google
-        </button>
-        <button
-          type="button"
-          disabled
-          aria-disabled="true"
-          title="Coming Soon"
-          className="flex h-10 cursor-not-allowed items-center justify-center gap-2 rounded-[11px] border border-border bg-muted/50 text-xs font-medium text-foreground/40"
-        >
-          <AppleIcon />
-          Apple
-          <span className="rounded-full bg-primary/10 px-1.5 py-px text-[10px] font-bold text-primary">
-            Soon
-          </span>
         </button>
       </div>
     </div>

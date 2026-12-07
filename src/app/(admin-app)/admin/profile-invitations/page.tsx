@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
@@ -30,6 +30,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -51,8 +59,11 @@ import {
   type ProfileInvitationRow,
   type ProfileInvitationSummary,
 } from "@/lib/api/profile-extraction";
-import { useShareProfile } from "@/hooks/use-share-profile";
-import type { ShareProfileTarget } from "@/lib/share";
+import {
+  useShareProfile,
+  type PreparedWhatsAppShare,
+} from "@/hooks/use-share-profile";
+import { copyTextToClipboard, type ShareProfileTarget } from "@/lib/share";
 import { ProfileWorkflowNav } from "@/components/admin/profile-workflow-nav";
 import { InvitationProfilePreview } from "./InvitationProfilePreview";
 
@@ -104,6 +115,12 @@ type ConfirmAction = {
   description: string;
   run: () => Promise<void>;
 } | null;
+
+type PendingWhatsAppShare = {
+  invitationId: string;
+  talentName: string;
+  prepared: PreparedWhatsAppShare;
+};
 
 const STATUS_OPTIONS = [
   ["all", "All claim statuses"],
@@ -210,6 +227,9 @@ export default function ProfileInvitationsPage() {
   const [activityPage, setActivityPage] = useState(1);
   const [analyticsError, setAnalyticsError] = useState("");
   const [activityError, setActivityError] = useState("");
+  const [preparingWhatsAppId, setPreparingWhatsAppId] = useState<string | null>(null);
+  const [pendingWhatsAppShare, setPendingWhatsAppShare] = useState<PendingWhatsAppShare | null>(null);
+  const whatsappPreparingRef = useRef(false);
 
   const loadPage = useCallback(async (nextPage = 1) => {
     setLoading(true);
@@ -343,6 +363,59 @@ export default function ProfileInvitationsPage() {
     }
   };
 
+  const recordWhatsAppShare = (invitationId: string) => {
+    void profileInvitationApi.whatsappShare(invitationId).catch((requestError: unknown) => {
+      toast.error(requestError instanceof Error
+        ? requestError.message
+        : "Could not record the WhatsApp share activity.");
+    });
+  };
+
+  const sharePreparedInvitation = () => {
+    const pending = pendingWhatsAppShare;
+    if (!pending || invitationShare.isBusy) return;
+
+    const sharePromise = invitationShare.sharePreparedWhatsApp(pending.prepared);
+    recordWhatsAppShare(pending.invitationId);
+    void sharePromise.then((shared) => {
+      if (shared) setPendingWhatsAppShare(null);
+    });
+  };
+
+  const openPreparedInvitationInWhatsApp = () => {
+    const pending = pendingWhatsAppShare;
+    if (!pending) return;
+
+    if (invitationShare.openPreparedWhatsAppLink(pending.prepared)) {
+      recordWhatsAppShare(pending.invitationId);
+      setPendingWhatsAppShare(null);
+    }
+  };
+
+  const copyPreparedInvitationMessage = async () => {
+    const pending = pendingWhatsAppShare;
+    if (!pending) return;
+
+    try {
+      const copied = await copyTextToClipboard(pending.prepared.text);
+      if (!copied) {
+        toast.error("Couldn't copy the invitation message. You can select and copy the link above.");
+        return;
+      }
+
+      toast.success("Invitation message copied.");
+      try {
+        await profileInvitationApi.messageCopied(pending.invitationId);
+      } catch {
+        toast.error("The message was copied, but its activity could not be recorded.");
+      }
+    } catch (requestError) {
+      toast.error(requestError instanceof Error
+        ? requestError.message
+        : "Could not copy the invitation message.");
+    }
+  };
+
   const copyLink = async (record: ProfileInvitationRow) => {
     const { claim_url } = await profileInvitationApi.copyLink(record._id);
     await navigator.clipboard.writeText(claim_url);
@@ -382,22 +455,34 @@ export default function ProfileInvitationsPage() {
       if (action === "resend") runConfirmed("Resend invitation?", `Send another invitation email to ${record.email ?? "the saved recipient"}?`, () => runAction(async () => { await profileInvitationApi.resend(record._id); toast.success("Invitation resent."); }));
       if (action === "regenerate") runConfirmed("Generate a new invitation link?", "The current link will stop working and a new link will be emailed.", () => runAction(async () => { await profileInvitationApi.regenerate(record._id); toast.success("New invitation link generated and sent."); }));
       if (action === "whatsapp") {
-        if (invitationShare.isBusy) return;
-        const { claim_url } = await profileInvitationApi.whatsappShare(record._id);
-        if (!claim_url) throw new Error("The invitation claim link could not be created.");
+        if (whatsappPreparingRef.current || pendingWhatsAppShare || invitationShare.isBusy) return;
+        whatsappPreparingRef.current = true;
+        setPreparingWhatsAppId(record._id);
+        toast.info("Preparing invitation share…");
+        try {
+          const detail = await profileInvitationApi.details(record._id);
+          const claim_url = typeof detail.claim_url === "string" ? detail.claim_url : "";
+          if (!claim_url) throw new Error("The invitation claim link could not be loaded.");
 
-        const message = `Hi ${record.talent_name}, your Morporfiil profile is ready. Claim it here: ${claim_url}`;
-        const target: ShareProfileTarget = {
-          role: "talent" as const,
-          slug: record.profile_id || record._id,
-          name: record.talent_name,
-          headline: record.profession,
-          photoUrl: record.profile_photo ?? undefined,
-        };
-        await invitationShare.shareDestination("whatsapp", target, {
-          url: claim_url,
-          message,
-        });
+          const message = `Hi ${record.talent_name}, your Morporfiil profile is ready. Claim it here: ${claim_url}`;
+          const target: ShareProfileTarget = {
+            role: "talent",
+            slug: record.profile_id || record._id,
+            name: record.talent_name,
+            headline: record.profession,
+            photoUrl: record.profile_photo ?? undefined,
+          };
+          const prepared = await invitationShare.prepareWhatsAppShare(target, claim_url, message);
+          setPendingWhatsAppShare({
+            invitationId: record._id,
+            talentName: record.talent_name,
+            prepared,
+          });
+        } finally {
+          whatsappPreparingRef.current = false;
+          setPreparingWhatsAppId(null);
+        }
+        return;
       }
       if (action === "extend") runConfirmed("Extend invitation expiry?", "Add 7 days to this invitation's expiration date.", () => runAction(async () => { await profileInvitationApi.extend(record._id, 7); toast.success("Invitation expiry extended by 7 days."); }));
       if (action === "revoke") runConfirmed("Revoke invitation?", "The invitation link and any in-progress claim session will stop working.", () => runAction(async () => { await profileInvitationApi.revoke(record._id); toast.success("Invitation revoked."); }));
@@ -592,7 +677,7 @@ export default function ProfileInvitationsPage() {
                           <td className="p-3"><Badge className={statusTone(row.claim_status)}>{statusLabel(row.claim_status)}</Badge></td><td className="p-3 whitespace-nowrap">{dateLabel(row.last_activity_at)}</td>
                           <td className="p-3">
                             <Select onValueChange={(value) => void handleAction(row, value)}>
-                              <SelectTrigger className="h-8 w-[150px]"><SelectValue placeholder="Actions" /></SelectTrigger>
+                              <SelectTrigger className="h-8 w-[150px]"><SelectValue placeholder={preparingWhatsAppId === row._id ? "Preparing…" : "Actions"} /></SelectTrigger>
                               <SelectContent>
                                 {row.claim_status === "claimed" && <SelectItem value="public">View public profile</SelectItem>}
                                 <SelectItem value="preview">View profile preview</SelectItem>
@@ -600,7 +685,7 @@ export default function ProfileInvitationsPage() {
                                 {row.claim_status !== "claimed" && row.has_active_claim_link && <SelectItem value="copy-link">Copy invitation link</SelectItem>}
                                 {row.claim_status !== "claimed" && row.has_active_claim_link && <SelectItem value="copy-message">Copy invitation message</SelectItem>}
                                 {row.claim_status !== "claimed" && row.email && row.invitation_status === "not_sent" && <SelectItem value="send">Send invitation via email</SelectItem>}
-                                {row.claim_status !== "claimed" && row.has_active_claim_link && <SelectItem value="whatsapp">Share invitation via WhatsApp</SelectItem>}
+                                {row.claim_status !== "claimed" && row.has_active_claim_link && <SelectItem value="whatsapp" disabled={Boolean(preparingWhatsAppId || pendingWhatsAppShare || invitationShare.isBusy)}>Share invitation via WhatsApp</SelectItem>}
                                 {row.claim_status !== "claimed" && row.email && row.invitation_status !== "not_sent" && <SelectItem value="resend">Resend invitation</SelectItem>}
                                 {row.claim_status !== "claimed" && row.email && <SelectItem value="regenerate">Generate a new invitation link</SelectItem>}
                                 {row.claim_status !== "claimed" && (row.has_active_claim_link || row.claim_status === "expired") && <SelectItem value="extend">Extend invitation expiry</SelectItem>}
@@ -675,6 +760,60 @@ export default function ProfileInvitationsPage() {
           </> : <div className="p-6 text-muted-foreground">Select a profile to inspect its invitation.</div>}
         </SheetContent>
       </Sheet>
+
+      <Dialog
+        open={Boolean(pendingWhatsAppShare)}
+        onOpenChange={(open) => {
+          if (!open && !invitationShare.isBusy) setPendingWhatsAppShare(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Share invitation via WhatsApp</DialogTitle>
+            <DialogDescription>
+              The claim link is ready for {pendingWhatsAppShare?.talentName}. Choose a share option;
+              the invitation link will be included in the message.
+            </DialogDescription>
+          </DialogHeader>
+          {pendingWhatsAppShare && (
+            <div className="space-y-3">
+              <p className="break-all rounded-md bg-muted p-3 text-xs text-muted-foreground">
+                {pendingWhatsAppShare.prepared.url}
+              </p>
+              {!pendingWhatsAppShare.prepared.file && (
+                <p className="text-sm text-amber-700">
+                  The profile card could not be prepared, but you can still share the invitation link.
+                </p>
+              )}
+            </div>
+          )}
+          <DialogFooter>
+            {pendingWhatsAppShare?.prepared.mode === "file" && pendingWhatsAppShare.prepared.file && (
+              <Button
+                disabled={invitationShare.isBusy}
+                onClick={sharePreparedInvitation}
+              >
+                {invitationShare.isBusy ? "Opening share sheet…" : "Share card and link"}
+              </Button>
+            )}
+            <Button
+              variant={pendingWhatsAppShare?.prepared.mode === "file" ? "outline" : "default"}
+              disabled={invitationShare.isBusy}
+              onClick={openPreparedInvitationInWhatsApp}
+            >
+              Open WhatsApp with link
+            </Button>
+            <Button
+              variant="outline"
+              disabled={invitationShare.isBusy}
+              onClick={() => void copyPreparedInvitationMessage()}
+            >
+              <Clipboard className="mr-2 size-4" />
+              Copy invitation message
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <AlertDialog open={Boolean(confirmAction)} onOpenChange={(open) => { if (!open && !actionBusy) setConfirmAction(null); }}>
         <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{confirmAction?.title}</AlertDialogTitle><AlertDialogDescription>{confirmAction?.description}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel disabled={actionBusy}>Cancel</AlertDialogCancel><AlertDialogAction disabled={actionBusy} onClick={(event) => { event.preventDefault(); if (confirmAction) void confirmAction.run(); }}>{actionBusy ? "Working…" : "Confirm"}</AlertDialogAction></AlertDialogFooter></AlertDialogContent>

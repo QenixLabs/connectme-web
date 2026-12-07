@@ -140,14 +140,6 @@ function GoogleBrandIcon() {
   );
 }
 
-function AppleBrandIcon() {
-  return (
-    <svg className="size-[1.15rem] shrink-0" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true">
-      <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z" />
-    </svg>
-  );
-}
-
 function Brand() {
   return (
     <div className="flex min-w-0 items-center gap-[0.7rem]">
@@ -333,7 +325,6 @@ function AccountStep({ account, setAccount, onContinue }: { account: Account; se
         <div className="my-[1.25rem] mb-[0.8rem] flex w-full items-center gap-3 text-[0.65rem] font-bold tracking-[0.08em] text-[oklch(0.51_0.08_279)]"><i className="h-px flex-1 bg-[oklch(0.87_0.035_288)]" /><span>OR CONTINUE WITH</span><i className="h-px flex-1 bg-[oklch(0.87_0.035_288)]" /></div>
         <div className="flex w-full gap-3">
           <button type="button" onClick={handleGoogleSignup} className="inline-flex min-h-[2.9rem] min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[0.7rem] border border-[oklch(0.87_0.035_288)] bg-[oklch(1_0_0_/_75%)] text-[0.78rem] font-semibold text-[oklch(0.27_0.13_279)] hover:border-[oklch(0.53_0.31_293)]"><GoogleBrandIcon /><span className="max-[420px]:hidden">Continue with Google</span></button>
-          <button type="button" disabled aria-disabled="true" title="Coming Soon" className="inline-flex min-h-[2.9rem] min-w-0 flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-[0.7rem] border border-[oklch(0.87_0.035_288)] bg-[oklch(1_0_0_/_40%)] text-[0.78rem] font-semibold text-[oklch(0.27_0.13_279)] opacity-60"><AppleBrandIcon /><span className="max-[420px]:hidden">Continue with Apple</span><span className="rounded-full bg-[oklch(0.53_0.31_293)]/10 px-2 py-0.5 text-[0.65rem] font-bold text-[oklch(0.53_0.31_293)]">Coming Soon</span></button>
         </div>
         <label className="my-4 flex items-start justify-center gap-[0.6rem] text-[0.75rem] leading-[1.5] text-[oklch(0.27_0.13_279)]"><input className={`mt-[0.15rem] size-4 accent-[oklch(0.53_0.31_293)] ${agreementError ? "ring-2 ring-red-500 ring-offset-1" : ""}`} type="checkbox" checked={agreed} onChange={(event) => { setAgreed(event.target.checked); if (event.target.checked) setAgreementError(null); }} aria-invalid={Boolean(agreementError)} /><span>I agree to the <a className="font-bold text-[oklch(0.53_0.31_293)] underline" href="/terms">Terms of Service</a> and <a className="font-bold text-[oklch(0.53_0.31_293)] underline" href="/privacy">Privacy Policy</a>.</span></label>
         {agreementError ? <p className="-mt-3 mb-3 text-center text-[0.7rem] font-medium text-red-600" role="alert">{agreementError}</p> : null}
