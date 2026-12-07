@@ -463,11 +463,15 @@ export default function ProfileInvitationsPage() {
           const detail = await profileInvitationApi.details(record._id);
           const claim_url = typeof detail.claim_url === "string" ? detail.claim_url : "";
           if (!claim_url) throw new Error("The invitation claim link could not be loaded.");
+          const profileUsername =
+            typeof detail.profile?.username === "string" ? detail.profile.username.trim() : "";
+          const suggestedUsername =
+            typeof detail.suggestions?.username === "string" ? detail.suggestions.username.trim() : "";
 
           const message = `Hi ${record.talent_name}, your Morporfiil profile is ready. Claim it here: ${claim_url}`;
           const target: ShareProfileTarget = {
             role: "talent",
-            slug: record.profile_id || record._id,
+            slug: profileUsername || suggestedUsername,
             name: record.talent_name,
             headline: record.profession,
             photoUrl: record.profile_photo ?? undefined,
