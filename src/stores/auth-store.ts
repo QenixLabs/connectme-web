@@ -1,6 +1,7 @@
 import { createStore } from "zustand/vanilla";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { authApi } from "@/lib/api";
+import { unregisterNativePushDevice } from "@/lib/native-push";
 import { tokenStorage } from "@/lib/token-storage";
 
 export type UserCapability = "talent" | "recruiter" | "provider";
@@ -110,6 +111,14 @@ export const authStore = createStore<AuthState>()(
       },
 
       logout: async () => {
+        try {
+          await unregisterNativePushDevice();
+        } catch (error: unknown) {
+          console.error(
+            "Could not unregister this device from push notifications:",
+            error instanceof Error ? error.message : "unknown error",
+          );
+        }
         try {
           await authApi.logout();
         } catch {}

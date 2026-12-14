@@ -42,6 +42,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { authApi, talentApi } from "@/lib/api";
 import { API_BASE_URL } from "@/lib/api/client";
+import { LegalConsent } from "@/components/auth/legal-consent";
 import { useAuthStore } from "@/providers/auth-store-provider";
 import { OtpInput } from "@/components/ui/otp-input";
 import {
@@ -70,6 +71,7 @@ type Account = {
   email: string;
   phone: string;
   password: string;
+  termsAccepted: boolean;
 };
 
 type Category = {
@@ -209,7 +211,6 @@ function AccountStep({ account, setAccount, onContinue }: { account: Account; se
   const [errors, setErrors] = useState<Partial<Record<"fullName" | "username" | "email" | "phone" | "password", string>>>({});
   const [usernameStatus, setUsernameStatus] = useState<"checking" | "available" | "taken" | undefined>();
   const [checkingUsername, setCheckingUsername] = useState(false);
-  const [agreed, setAgreed] = useState(true);
   const [agreementError, setAgreementError] = useState<string | null>(null);
 
   const handleGoogleSignup = () => {
@@ -255,7 +256,7 @@ function AccountStep({ account, setAccount, onContinue }: { account: Account; se
     if (!/^\S+@\S+\.\S+$/.test(account.email.trim())) next.email = "Enter a valid email address";
     if (!/^\d{10}$/.test(account.phone)) next.phone = "Enter a valid 10-digit mobile number";
     if (!checks.every(Boolean)) next.password = "Complete all password requirements";
-    const agreementMessage = agreed
+    const agreementMessage = account.termsAccepted
       ? null
       : "Accept the Terms of Service and Privacy Policy to continue";
     setAgreementError(agreementMessage);
@@ -326,7 +327,15 @@ function AccountStep({ account, setAccount, onContinue }: { account: Account; se
         <div className="flex w-full gap-3">
           <button type="button" onClick={handleGoogleSignup} className="inline-flex min-h-[2.9rem] min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[0.7rem] border border-[oklch(0.87_0.035_288)] bg-[oklch(1_0_0_/_75%)] text-[0.78rem] font-semibold text-[oklch(0.27_0.13_279)] hover:border-[oklch(0.53_0.31_293)]"><GoogleBrandIcon /><span className="max-[420px]:hidden">Continue with Google</span></button>
         </div>
-        <label className="my-4 flex items-start justify-center gap-[0.6rem] text-[0.75rem] leading-[1.5] text-[oklch(0.27_0.13_279)]"><input className={`mt-[0.15rem] size-4 accent-[oklch(0.53_0.31_293)] ${agreementError ? "ring-2 ring-red-500 ring-offset-1" : ""}`} type="checkbox" checked={agreed} onChange={(event) => { setAgreed(event.target.checked); if (event.target.checked) setAgreementError(null); }} aria-invalid={Boolean(agreementError)} /><span>I agree to the <a className="font-bold text-[oklch(0.53_0.31_293)] underline" href="/terms">Terms of Service</a> and <a className="font-bold text-[oklch(0.53_0.31_293)] underline" href="/privacy">Privacy Policy</a>.</span></label>
+        <LegalConsent
+          checked={account.termsAccepted}
+          onChange={(checked) => {
+            setAccount({ ...account, termsAccepted: checked });
+            if (checked) setAgreementError(null);
+          }}
+          error={agreementError}
+          className="my-4 text-[0.75rem]"
+        />
         {agreementError ? <p className="-mt-3 mb-3 text-center text-[0.7rem] font-medium text-red-600" role="alert">{agreementError}</p> : null}
          <button className={ctaClasses} type="submit" disabled={checkingUsername}><span>{checkingUsername ? "Checking username..." : "Continue"}</span>{checkingUsername ? <Loader2 size={20} className="animate-spin" /> : <ArrowRight size={20} />}</button>
       </div>
@@ -617,7 +626,7 @@ function TalentVerificationStep({
 
 export function TalentOnboarding({ isGoogleResume = false }: { isGoogleResume?: boolean }) {
   const [step, setStep] = useState<Step>(1);
-  const [account, setAccount] = useState<Account>({ fullName: "", professionalName: "", username: "", email: "", phone: "", password: "" });
+  const [account, setAccount] = useState<Account>({ fullName: "", professionalName: "", username: "", email: "", phone: "", password: "", termsAccepted: false });
   const [selected, setSelected] = useState<string[]>([]);
   const [signupEmail, setSignupEmail] = useState<string | null>(null);
   const [preferences, setPreferences] = useState<LocationPreferences | null>(null);
@@ -649,6 +658,7 @@ export function TalentOnboarding({ isGoogleResume = false }: { isGoogleResume?: 
         password: account.password,
         role: "talent",
         verification_method: "email",
+        terms_accepted: account.termsAccepted,
         username,
         profession: selectedLabels[0],
         specialties: selectedLabels.slice(1),

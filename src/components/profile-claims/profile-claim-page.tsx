@@ -32,12 +32,16 @@ function recordValue(value: unknown): Record<string, unknown> {
 export function ProfileClaimPage() {
   const router = useRouter();
   const login = useAuthStore((state) => state.login);
+  const fetchUser = useAuthStore((state) => state.fetchUser);
   const [token, setToken] = useState("");
   const [claimSession, setClaimSession] = useState("");
   const [verifiedEmail, setVerifiedEmail] = useState("");
   const [preview, setPreview] = useState<ClaimPreview | null>(null);
-  const [stage, setStage] = useState<"loading" | "preview" | "otp" | "setup" | "error">("loading");
+  const [stage, setStage] = useState<"loading" | "preview" | "otp" | "setup" | "phone" | "error">("loading");
   const [otp, setOtp] = useState("");
+  const [phoneOtp, setPhoneOtp] = useState("");
+  const [phoneOtpSent, setPhoneOtpSent] = useState(false);
+  const [phoneVerified, setPhoneVerified] = useState(false);
   const [recipientHint, setRecipientHint] = useState("");
   const [username, setUsername] = useState("");
   const [fullName, setFullName] = useState("");
@@ -300,12 +304,65 @@ export function ProfileClaimPage() {
         profession: profession || undefined,
         accepted_terms: acceptedTerms,
       });
-      await login(verifiedEmail, password);
       window.sessionStorage.removeItem(CLAIM_SESSION_KEY);
-      toast.success("Profile claimed. Welcome to Morporfiil.");
-      router.replace("/talent/dashboard");
+      await login(verifiedEmail, password);
+      setStage("phone");
+      try {
+        await authApi.sendPhoneOtp(phone);
+        setPhoneOtpSent(true);
+        toast.success("Phone verification code sent.");
+      } catch (sendError) {
+        setError(getApiErrorMessage(sendError, "Your profile is claimed, but we couldn't send the phone verification code. Try again."));
+      }
     } catch (completeError) {
       setError(getApiErrorMessage(completeError, "Could not finish claiming this profile."));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const sendPhoneVerificationCode = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      await authApi.sendPhoneOtp(phone);
+      setPhoneOtpSent(true);
+      setPhoneOtp("");
+      toast.success("Phone verification code sent.");
+    } catch (sendError) {
+      setError(getApiErrorMessage(sendError, "Could not send the phone verification code."));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const finishOnboarding = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      await authApi.completeOnboarding();
+      await fetchUser();
+      toast.success("Profile claimed. Welcome to Morporfiil.");
+      router.replace("/talent/dashboard");
+    } catch (finishError) {
+      setError(getApiErrorMessage(finishError, "Phone verified, but account setup couldn't finish. Please try again."));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const verifyPhone = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      await authApi.verifyPhoneOtp(phone, phoneOtp.trim());
+      setPhoneVerified(true);
+      await authApi.completeOnboarding();
+      await fetchUser();
+      toast.success("Profile claimed. Welcome to Morporfiil.");
+      router.replace("/talent/dashboard");
+    } catch (verifyError) {
+      setError(getApiErrorMessage(verifyError, "Could not verify your phone or finish account setup."));
     } finally {
       setBusy(false);
     }
@@ -437,6 +494,51 @@ export function ProfileClaimPage() {
               {busy ? <Loader2 className="mr-2 size-4 animate-spin" /> : <UserRoundCheck className="mr-2 size-4" />}
               Claim profile and create account
             </Button>
+          </section>
+        )}
+
+        {stage === "phone" && (
+          <section className="rounded-xl border bg-card p-5">
+            <div className="flex items-start gap-3">
+              <CheckCircle2 className="mt-0.5 size-5 text-emerald-600" />
+              <div>
+                <h2 className="font-semibold">Verify your phone to finish</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Your profile is claimed. Verify {phone} once to finish setting up your account and continue to your dashboard.
+                </p>
+              </div>
+            </div>
+            {!phoneVerified && phoneOtpSent && (
+              <div className="mt-4 flex max-w-md gap-2">
+                <Input
+                  value={phoneOtp}
+                  onChange={(event) => setPhoneOtp(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  placeholder="6-digit code"
+                />
+                <Button disabled={busy || phoneOtp.trim().length !== 6} onClick={() => void verifyPhone()}>
+                  {busy ? <Loader2 className="size-4 animate-spin" /> : "Verify"}
+                </Button>
+              </div>
+            )}
+            {phoneVerified ? (
+              <Button className="mt-4" disabled={busy} onClick={() => void finishOnboarding()}>
+                {busy ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
+                Continue to dashboard
+              </Button>
+            ) : (
+              <Button
+                className="mt-4"
+                variant={phoneOtpSent ? "link" : "default"}
+                disabled={busy}
+                onClick={() => void sendPhoneVerificationCode()}
+              >
+                {busy ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
+                {phoneOtpSent ? "Resend code" : "Send verification code"}
+              </Button>
+            )}
           </section>
         )}
 

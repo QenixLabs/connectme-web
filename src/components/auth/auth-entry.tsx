@@ -13,6 +13,17 @@ function AuthEntryContent() {
   const googleSignup = searchParams.get("google_signup") === "1";
   const recruiterSignup = mode === "signup" && role === "recruiter";
 
+  if (googleSignup) {
+    const initialRole =
+      role === "talent" || role === "recruiter" || role === "provider"
+        ? role
+        : undefined;
+    return (
+      <div className="app-shell onboarding-theme">
+        <RoleScreen googleSignup initialRole={initialRole} />
+      </div>
+    );
+  }
   if (recruiterSignup) return <RecruiterSignup isGoogleResume={searchParams.get("resume") === "1"} />;
   if (mode === "signup" && role !== "talent" && role !== "recruiter") {
     return (

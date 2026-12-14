@@ -9,6 +9,7 @@ import { SocketProvider } from "@/providers/socket-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { NotificationToastListener } from "@/components/notifications/notification-toast-listener";
+import { NativePushRegistration } from "@/components/notifications/native-push-registration";
 import Script from "next/script";
 import "./globals.css";
 
@@ -133,6 +134,7 @@ export default function RootLayout({
         <ServiceWorkerRegistration />
         <ThemeProvider>
           <AuthStoreProvider>
+            <NativePushRegistration />
             <SocketProvider>
               <QueryProvider>
                 <TooltipProvider>

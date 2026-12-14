@@ -15,6 +15,7 @@ import { useState } from "react";
 import logoImage from "@/assets/morporfiil-logo-orange.png";
 import { authApi } from "@/lib/api";
 import { authStore } from "@/stores/auth-store";
+import { LegalConsent } from "@/components/auth/legal-consent";
 
 /**
  * Migrated from design-pixel-perfect/src/routes/index.tsx.
@@ -120,8 +121,14 @@ export function RoleScreen({
   const [selected, setSelected] = useState<Role>(initialRole);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [legalAccepted, setLegalAccepted] = useState(false);
+  const [legalError, setLegalError] = useState<string | null>(null);
 
   const handleContinue = async () => {
+    if (googleSignup && !legalAccepted) {
+      setLegalError("Please accept the Terms of Service and Privacy Policy to continue.");
+      return;
+    }
     if (onContinue) {
       onContinue(selected);
       return;
@@ -131,7 +138,7 @@ export function RoleScreen({
       setError(null);
       try {
         authStore.getState().setAccessToken(null);
-        await authApi.completeGoogleSignup(selected);
+        await authApi.completeGoogleSignup(selected, true);
         router.replace("/auth/callback/google");
       } catch (err: unknown) {
         const response = err as { response?: { data?: { message?: string | string[] } } };
@@ -188,6 +195,17 @@ export function RoleScreen({
       </section>
 
       <div className="mt-auto px-5 pb-6 pt-5">
+        {googleSignup ? (
+          <LegalConsent
+            checked={legalAccepted}
+            onChange={(checked) => {
+              setLegalAccepted(checked);
+              if (checked) setLegalError(null);
+            }}
+            error={legalError}
+            className="mb-4"
+          />
+        ) : null}
         {error && (
           <p className="mb-3 rounded-xl bg-red-500/10 px-4 py-3 text-sm font-medium text-red-700" role="alert">
             {error}

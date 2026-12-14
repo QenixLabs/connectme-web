@@ -51,7 +51,8 @@ button, banner, or prompt.
 | Piece | Location |
 |-------|----------|
 | Web app manifest (`/manifest.webmanifest`) | `src/app/manifest.ts` |
-| App icons (192, 512, maskable, Apple touch) | `public/icons/`, `public/apple-touch-icon.png` |
+| Web/PWA icons (192, 512, maskable, Apple touch) | `public/icons/`, `public/apple-touch-icon.png` |
+| Android launcher icons | `android/app/src/main/res/mipmap-*` (generated from `public/icons/`) |
 | Service worker (`/sw.js`) | `public/sw.js` |
 | Production registration | `src/components/pwa/service-worker-registration.tsx` |
 | Offline fallback (`/offline`) | `src/app/offline/page.tsx` |
@@ -60,6 +61,47 @@ The service worker registers only in production builds. It never caches
 navigations or API responses; it caches same-origin static assets and a static
 offline page. Installation requires a production build served over HTTPS
 (`localhost` is also treated as secure by browsers).
+
+## Capacitor hosted-site app
+
+The Android Capacitor app loads the hosted Next.js app inside a WebView. This
+keeps the website UI, server-rendered routes, and middleware, but requires an
+internet connection and depends on the website and API being online. Store
+submission is possible, but a remote-site wrapper may not meet every store's
+review rules; test all flows and ensure the app provides a complete mobile
+experience before submission.
+
+The URL is read from `CAPACITOR_SERVER_URL`, falling back to
+`NEXT_PUBLIC_SITE_URL`; it must use HTTPS. `CAPACITOR_API_URL` controls the API
+host allowed for native redirects and falls back to `NEXT_PUBLIC_API_URL`.
+`CAPACITOR_APP_ID` can override the current ID (`com.morporfiil.app`).
+The app starts from a small bundled connection screen, checks whether the site
+is reachable, then opens the hosted website. This provides a useful offline
+screen on launch; it does not cache the site or make app features available
+offline.
+
+```bash
+npm install
+npm run android:sync
+npm run android:open
+```
+
+Run `npm run android:sync` before building so the local connection screen uses
+the configured hosted URL. Google sign-in, file/camera flows, and external
+payment redirects still need device testing; Google may require a native/system-browser
+OAuth flow instead of an embedded WebView. Android Studio/JDK/SDK are required.
+Building iOS requires macOS and Xcode.
+
+### Android push notifications
+
+Push delivery uses Firebase Cloud Messaging. Create an Android app in Firebase
+with the same application ID as `CAPACITOR_APP_ID` and place its
+`google-services.json` at `android/app/google-services.json` (this file is
+git-ignored). Configure the Firebase service-account JSON as
+`FIREBASE_SERVICE_ACCOUNT_JSON` in the API environment; never put the
+service-account private key in the web app. After deploying the web and API
+changes, sync and rebuild the Android project. The app asks for permission
+after sign-in only when the API confirms push delivery is configured.
 
 ## Project Structure
 

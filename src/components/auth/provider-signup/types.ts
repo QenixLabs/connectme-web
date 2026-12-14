@@ -6,6 +6,7 @@ export interface ProviderSignupData {
   phoneCountry: string;
   phone: string;
   password: string;
+  termsAccepted: boolean;
   providerType: "individual" | "company" | "studio" | "agency" | "equipment" | "other" | string;
   identityTab: "individual" | "company";
   fullName: string;

@@ -1,8 +1,14 @@
 import { apiClient } from "./client";
 
 export const authApi = {
-  completeGoogleSignup: async (role: "talent" | "recruiter" | "provider") => {
-    const response = await apiClient.post("/auth/google/complete-signup", { role });
+  completeGoogleSignup: async (
+    role: "talent" | "recruiter" | "provider",
+    terms_accepted: true,
+  ) => {
+    const response = await apiClient.post("/auth/google/complete-signup", {
+      role,
+      terms_accepted,
+    });
     return response.data;
   },
 
@@ -18,6 +24,7 @@ export const authApi = {
     phone: string;
     role: "talent" | "recruiter" | "provider";
     verification_method: "email" | "phone";
+    terms_accepted: boolean;
     auth_provider?: string;
     company_name?: string;
     username?: string;

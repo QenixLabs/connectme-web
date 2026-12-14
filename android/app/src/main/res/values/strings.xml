@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Morporfiil</string>
+    <string name="title_activity_main">Morporfiil</string>
+    <string name="package_name">com.morporfiil.app</string>
+    <string name="custom_url_scheme">com.morporfiil.app</string>
+</resources>

@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { MorporfiilLogo } from "@/components/MorporfiilLogo";
 import { SocialAuthButtons } from "@/components/auth/social-auth-buttons";
+import { LegalConsent } from "@/components/auth/legal-consent";
 import { Field, inputClass } from "./field";
 
 export type AccountValues = {
@@ -262,26 +263,15 @@ export function StepAccount({
 
       <SocialAuthButtons role="recruiter" mode="signup" />
 
-      <label className="flex items-center gap-2 text-[11px] leading-4 text-foreground">
-        <input
-          type="checkbox"
-          checked={agreed}
-          onChange={(e) => {
-            onAgreementChange(e.target.checked);
-            if (e.target.checked) setAgreementError(null);
-          }}
-          className={`size-4 shrink-0 accent-[var(--primary)] ${agreementError ? "ring-2 ring-destructive ring-offset-1" : ""}`}
-        />
-        <span>
-          I agree to the <span className="font-semibold text-primary">Terms of Service</span> and{" "}
-          <span className="font-semibold text-primary">Privacy Policy</span>
-        </span>
-      </label>
-      {agreementError ? (
-        <p className="-mt-1 text-[11px] font-medium text-destructive" role="alert">
-          {agreementError}
-        </p>
-      ) : null}
+      <LegalConsent
+        checked={agreed}
+        onChange={(checked) => {
+          onAgreementChange(checked);
+          if (checked) setAgreementError(null);
+        }}
+        error={agreementError}
+        className="text-[11px]"
+      />
 
       <button
         type="submit"

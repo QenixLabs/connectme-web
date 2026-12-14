@@ -27,6 +27,7 @@ import { SignupHeader } from "../signup-header";
 import { Stepper } from "../stepper";
 import { ProviderStudioVisual } from "../provider-studio-visual";
 import { SocialAuthButtons } from "@/components/auth/social-auth-buttons";
+import { LegalConsent } from "@/components/auth/legal-consent";
 
 type FieldKey = "firstName" | "lastName" | "email" | "phone" | "password";
 
@@ -211,6 +212,7 @@ export function AccountStep({ data, update, onNext, loading = false }: StepProps
   const [touched, setTouched] = useState<Partial<Record<FieldKey, boolean>>>(
     {},
   );
+  const [legalError, setLegalError] = useState<string | null>(null);
 
   const passwordChecks = useMemo(
     () =>
@@ -273,6 +275,11 @@ export function AccountStep({ data, update, onNext, loading = false }: StepProps
       });
       return;
     }
+    if (!data.termsAccepted) {
+      setLegalError("Please accept the Terms of Service and Privacy Policy to continue.");
+      return;
+    }
+    setLegalError(null);
 
     const derivedName = `${data.firstName} ${data.lastName}`.trim();
     if (!data.fullName || data.fullName === derivedName) {
@@ -608,6 +615,16 @@ export function AccountStep({ data, update, onNext, loading = false }: StepProps
               ))}
             </ul>
           </div>
+
+          <LegalConsent
+            checked={data.termsAccepted}
+            onChange={(checked) => {
+              update({ termsAccepted: checked });
+              if (checked) setLegalError(null);
+            }}
+            error={legalError}
+            className="mt-4"
+          />
 
           <div className="mt-5 flex items-start gap-3 rounded-2xl border border-[#E7DDFB] bg-[#F7F3FF] p-3.5">
             <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white text-[#8738FF] shadow-sm ring-1 ring-[#E7DDFB]">

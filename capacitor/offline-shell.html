@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#00060c" />
+    <title>Morporfiil</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family:
+          Rubik, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        background: #00060c;
+        color: #f4f6fa;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        display: grid;
+        min-height: 100vh;
+        margin: 0;
+        padding: 24px;
+        place-items: center;
+      }
+
+      main {
+        width: min(100%, 380px);
+        text-align: center;
+      }
+
+      .brand {
+        align-items: center;
+        display: inline-flex;
+        gap: 10px;
+        margin-bottom: 48px;
+      }
+
+      .mark {
+        align-items: center;
+        background: #1a5bdb;
+        border-radius: 14px;
+        display: inline-flex;
+        height: 40px;
+        justify-content: center;
+        width: 40px;
+      }
+
+      .mark svg {
+        height: 22px;
+        width: 22px;
+      }
+
+      .brand-name {
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+      }
+
+      .status-icon {
+        align-items: center;
+        background: #111a28;
+        border: 1px solid #263449;
+        border-radius: 50%;
+        color: #8b95a5;
+        display: inline-flex;
+        height: 72px;
+        justify-content: center;
+        margin-bottom: 24px;
+        width: 72px;
+      }
+
+      .status-icon svg {
+        height: 32px;
+        width: 32px;
+      }
+
+      h1 {
+        font-size: clamp(25px, 7vw, 32px);
+        letter-spacing: -0.04em;
+        line-height: 1.2;
+        margin: 0 0 12px;
+      }
+
+      p {
+        color: #a7b0be;
+        font-size: 15px;
+        line-height: 1.6;
+        margin: 0 auto 28px;
+      }
+
+      button {
+        background: #1a5bdb;
+        border: 0;
+        border-radius: 999px;
+        color: white;
+        cursor: pointer;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 600;
+        min-height: 46px;
+        padding: 0 24px;
+      }
+
+      button:disabled {
+        cursor: wait;
+        opacity: 0.72;
+      }
+
+      .note {
+        color: #707c8d;
+        font-size: 12px;
+        margin-top: 20px;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .spinner {
+          animation: spin 1s linear infinite;
+          transform-origin: center;
+        }
+
+        @keyframes spin {
+          to {
+            transform: rotate(360deg);
+          }
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="brand" aria-label="Morporfiil">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M5 12.5 9.2 17 19 7"
+              stroke="white"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2.5"
+            />
+          </svg>
+        </span>
+        <span class="brand-name">Morporfiil</span>
+      </div>
+
+      <div class="status-icon" aria-hidden="true">
+        <svg
+          id="statusIcon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.7"
+        >
+          <path d="M3 9a14 14 0 0 1 18 0" />
+          <path d="M6.5 12.5a9 9 0 0 1 11 0" />
+          <path d="M10 16a4 4 0 0 1 4 0" />
+          <path d="M12 20h.01" />
+          <path d="m3 3 18 18" />
+        </svg>
+      </div>
+
+      <h1 id="heading">Checking your connection</h1>
+      <p id="message" role="status" aria-live="polite">
+        Connecting securely to Morporfiil…
+      </p>
+      <button id="retry" type="button" disabled>Checking connection…</button>
+      <p class="note">An internet connection is needed to use the app.</p>
+    </main>
+
+    <script>
+      const SITE_URL = __SITE_URL_JSON__;
+      const heading = document.getElementById("heading");
+      const message = document.getElementById("message");
+      const retryButton = document.getElementById("retry");
+      const statusIcon = document.getElementById("statusIcon");
+      let connecting = false;
+
+      function showOffline() {
+        heading.textContent = "You're offline";
+        message.textContent =
+          "Connect to the internet to open Morporfiil, then try again.";
+        retryButton.disabled = false;
+        retryButton.textContent = "Try again";
+        statusIcon.classList.remove("spinner");
+      }
+
+      async function connect() {
+        if (connecting) return;
+        connecting = true;
+        heading.textContent = "Checking your connection";
+        message.textContent = "Connecting securely to Morporfiil…";
+        retryButton.disabled = true;
+        retryButton.textContent = "Checking connection…";
+
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), 8000);
+
+        try {
+          await fetch(SITE_URL, {
+            method: "HEAD",
+            mode: "no-cors",
+            cache: "no-store",
+            signal: controller.signal,
+          });
+          window.location.replace(SITE_URL);
+        } catch {
+          showOffline();
+        } finally {
+          window.clearTimeout(timeout);
+          connecting = false;
+        }
+      }
+
+      retryButton.addEventListener("click", connect);
+      window.addEventListener("online", connect);
+      connect();
+    </script>
+  </body>
+</html>

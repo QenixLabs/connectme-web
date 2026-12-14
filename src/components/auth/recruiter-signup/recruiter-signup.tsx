@@ -108,6 +108,7 @@ export function RecruiterSignup({ isGoogleResume = false }: { isGoogleResume?: b
         password: account.password,
         role: "recruiter",
         verification_method: "email",
+        terms_accepted: agreed,
         specialties: roles,
         company_name: companyName,
         company_website: org.website.trim() || undefined,

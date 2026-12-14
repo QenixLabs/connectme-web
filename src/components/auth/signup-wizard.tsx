@@ -15,6 +15,7 @@ import { RoleSelectionStep } from "@/components/auth/steps/role-selection-step";
 import { PersonalInfoStep } from "@/components/auth/steps/personal-info-step";
 import { ProfessionalProfileStep } from "@/components/auth/steps/professional-profile-step";
 import { VerificationStep } from "@/components/auth/steps/verification-step";
+import { LegalConsent } from "@/components/auth/legal-consent";
 import { credentialsSchema, type SignupFormValues } from "@/lib/validations/auth.schema";
 
 const STEPS = [
@@ -44,6 +45,8 @@ export function SignupWizard({
   const [signupLoading, setSignupLoading] = useState(false);
   const [signupEmail, setSignupEmail] = useState("");
   const [profilePhoto, setProfilePhoto] = useState<File | null>(null);
+  const [legalAccepted, setLegalAccepted] = useState(false);
+  const [legalError, setLegalError] = useState<string | null>(null);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
@@ -186,6 +189,11 @@ export function SignupWizard({
       }
       form.clearErrors("creator_link");
 
+      if (!legalAccepted) {
+        setLegalError("Please accept the Terms of Service and Privacy Policy to continue.");
+        return;
+      }
+      setLegalError(null);
       setSignupLoading(true);
       try {
         await authApi.signup({
@@ -195,6 +203,7 @@ export function SignupWizard({
           phone: `+91${values.phone}`,
           role: values.role,
           verification_method: "email",
+          terms_accepted: true,
           username: role === "talent" ? values.username : undefined,
           profession: role === "talent" ? values.profession : undefined,
           creator_link: role === "talent" ? values.creator_link || undefined : undefined,
@@ -216,7 +225,7 @@ export function SignupWizard({
         setSignupLoading(false);
       }
     }
-  }, [step, form, role, goTo]);
+  }, [step, form, role, goTo, legalAccepted]);
 
   const handleBack = useCallback(() => {
     setApiError(null);
@@ -300,7 +309,18 @@ export function SignupWizard({
             {step === 1 && <RoleSelectionStep />}
             {step === 2 && <PersonalInfoStep />}
             {step === 3 && (
-              <ProfessionalProfileStep onPhotoChange={setProfilePhoto} />
+              <>
+                <ProfessionalProfileStep onPhotoChange={setProfilePhoto} />
+                <LegalConsent
+                  checked={legalAccepted}
+                  onChange={(checked) => {
+                    setLegalAccepted(checked);
+                    if (checked) setLegalError(null);
+                  }}
+                  error={legalError}
+                  className="mt-4"
+                />
+              </>
             )}
           </motion.div>
         </AnimatePresence>
