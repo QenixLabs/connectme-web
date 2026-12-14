@@ -8,7 +8,7 @@ if (!configuredApiUrl && process.env.NODE_ENV === "production") {
   throw new Error("NEXT_PUBLIC_API_URL is required in production");
 }
 
-export const API_BASE_URL = configuredApiUrl || "http://localhost:3001/api/v1";
+export const API_BASE_URL = "/api/v1";
 
 export function getApiErrorMessage(error: unknown, fallback: string): string {
   if (!error || typeof error !== "object") return fallback;

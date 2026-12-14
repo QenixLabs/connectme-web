@@ -14,8 +14,11 @@ marketplace launched in Phases 2â€“6 and hardened in Phase 7.
 - Vitest + Testing Library (Vitest 3, jsdom per-file pragma where needed)
 - ESLint 9 (`eslint.config.mjs`)
 
-The backend lives in the sibling `morporfiil-api` repository. All requests go to
-`NEXT_PUBLIC_API_URL` with credentials enabled (httpOnly cookie auth, Bearer fallback).
+The backend lives in the sibling `morporfiil-api` repository. Browser API calls
+use the site's same-origin `/api/v1` route, which Next.js rewrites to
+`NEXT_PUBLIC_API_URL`. This keeps refresh cookies first-party in browsers and
+the Capacitor WebView. Server-side public-profile requests still use
+`NEXT_PUBLIC_API_URL` directly.
 
 ## Getting Started
 
@@ -75,10 +78,15 @@ The URL is read from `CAPACITOR_SERVER_URL`, falling back to
 `NEXT_PUBLIC_SITE_URL`; it must use HTTPS. `CAPACITOR_API_URL` controls the API
 host allowed for native redirects and falls back to `NEXT_PUBLIC_API_URL`.
 `CAPACITOR_APP_ID` can override the current ID (`com.morporfiil.app`).
-The app starts from a small bundled connection screen, checks whether the site
-is reachable, then opens the hosted website. This provides a useful offline
-screen on launch; it does not cache the site or make app features available
-offline.
+The app starts from a bundled branded loading/connection screen, checks
+whether the site is reachable, then opens the hosted website. This provides an
+offline screen on launch; it does not cache the site or make app features
+available offline. API requests use the site's same-origin `/api/v1` proxy so
+the refresh cookie remains available to the WebView and sessions can persist.
+For Google sign-in to use the same first-party cookie path, configure the API's
+`GOOGLE_AUTH_REDIRECT_URI` as
+`https://www.morprofiil.in/api/v1/auth/google/callback` and add that exact URL
+to the Google OAuth client's authorized redirect URIs.
 
 ```bash
 npm install

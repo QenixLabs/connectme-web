@@ -47,6 +47,14 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async rewrites() {
+    return [
+      {
+        source: "/api/v1/:path*",
+        destination: `${API_URL.replace(/\/+$/, "")}/:path*`,
+      },
+    ];
+  },
   async headers() {
     return [
       // Only emitted by production builds. Browsers ignore HSTS over plain

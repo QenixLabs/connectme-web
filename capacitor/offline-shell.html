@@ -11,7 +11,7 @@
         font-family:
           Rubik, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
           "Segoe UI", sans-serif;
-        background: #00060c;
+        background: #070d18;
         color: #f4f6fa;
       }
 
@@ -22,31 +22,44 @@
       body {
         display: grid;
         min-height: 100vh;
+        min-height: 100dvh;
         margin: 0;
-        padding: 24px;
+        padding: 24px 20px;
         place-items: center;
+        background:
+          radial-gradient(ellipse at 50% 30%, #142544 0, transparent 53%),
+          linear-gradient(160deg, #0b1423 0%, #070d18 65%, #050a12 100%);
       }
 
       main {
-        width: min(100%, 380px);
+        width: min(100%, 420px);
+        padding: 38px 28px 30px;
+        border: 1px solid rgb(139 164 203 / 16%);
+        border-radius: 28px;
+        background: rgb(12 21 35 / 86%);
+        box-shadow:
+          0 28px 90px rgb(0 0 0 / 35%),
+          inset 0 1px rgb(255 255 255 / 5%);
         text-align: center;
+        backdrop-filter: blur(18px);
       }
 
       .brand {
         align-items: center;
         display: inline-flex;
         gap: 10px;
-        margin-bottom: 48px;
+        margin-bottom: 42px;
       }
 
       .mark {
         align-items: center;
-        background: #1a5bdb;
-        border-radius: 14px;
+        background: linear-gradient(145deg, #397cf5, #174fbd);
+        border-radius: 13px;
         display: inline-flex;
-        height: 40px;
+        height: 38px;
         justify-content: center;
-        width: 40px;
+        width: 38px;
+        box-shadow: 0 6px 20px rgb(26 91 219 / 32%);
       }
 
       .mark svg {
@@ -55,22 +68,24 @@
       }
 
       .brand-name {
-        font-size: 19px;
+        font-size: 18px;
         font-weight: 700;
         letter-spacing: -0.04em;
       }
 
       .status-icon {
+        position: relative;
         align-items: center;
-        background: #111a28;
-        border: 1px solid #263449;
+        background: linear-gradient(145deg, #172b4a, #101c30);
+        border: 1px solid rgb(111 153 226 / 25%);
         border-radius: 50%;
-        color: #8b95a5;
+        color: #8fb7ff;
         display: inline-flex;
-        height: 72px;
+        height: 76px;
         justify-content: center;
-        margin-bottom: 24px;
-        width: 72px;
+        margin-bottom: 25px;
+        width: 76px;
+        box-shadow: 0 12px 35px rgb(0 0 0 / 22%);
       }
 
       .status-icon svg {
@@ -78,50 +93,107 @@
         width: 32px;
       }
 
+      .status-icon.checking::after {
+        position: absolute;
+        inset: -5px;
+        border: 2px solid transparent;
+        border-top-color: #6ea0ff;
+        border-right-color: rgb(110 160 255 / 28%);
+        border-radius: 50%;
+        content: "";
+        animation: spin 1.1s linear infinite;
+      }
+
+      .status-icon.offline {
+        color: #ffbf78;
+        background: linear-gradient(145deg, #34281d, #211b17);
+        border-color: rgb(255 191 120 / 25%);
+      }
+
+      .eyebrow {
+        color: #84aef5;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        margin: 0 0 11px;
+        text-transform: uppercase;
+      }
+
       h1 {
-        font-size: clamp(25px, 7vw, 32px);
+        font-size: clamp(25px, 7vw, 31px);
         letter-spacing: -0.04em;
         line-height: 1.2;
-        margin: 0 0 12px;
+        margin: 0 0 10px;
       }
 
       p {
         color: #a7b0be;
         font-size: 15px;
         line-height: 1.6;
-        margin: 0 auto 28px;
+        margin: 0 auto 22px;
+      }
+
+      .status-label {
+        align-items: center;
+        color: #8492a8;
+        display: inline-flex;
+        gap: 8px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        margin: 0 auto 24px;
+        text-transform: uppercase;
+      }
+
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #6ea0ff;
+        box-shadow: 0 0 12px rgb(110 160 255 / 72%);
       }
 
       button {
-        background: #1a5bdb;
+        width: 100%;
+        background: linear-gradient(100deg, #2869df, #1a5bdb);
         border: 0;
-        border-radius: 999px;
+        border-radius: 14px;
         color: white;
         cursor: pointer;
         font: inherit;
         font-size: 15px;
         font-weight: 600;
-        min-height: 46px;
-        padding: 0 24px;
+        min-height: 50px;
+        padding: 0 22px;
+        box-shadow: 0 8px 22px rgb(26 91 219 / 25%);
+        transition:
+          transform 150ms ease,
+          filter 150ms ease;
+      }
+
+      button:not(:disabled):active {
+        transform: scale(0.98);
       }
 
       button:disabled {
         cursor: wait;
-        opacity: 0.72;
+        filter: saturate(0.72);
+        opacity: 0.78;
       }
 
       .note {
-        color: #707c8d;
+        color: #78869a;
         font-size: 12px;
-        margin-top: 20px;
+        margin: 18px auto 0;
+      }
+
+      @media (max-width: 420px) {
+        main {
+          padding: 32px 22px 26px;
+        }
       }
 
       @media (prefers-reduced-motion: no-preference) {
-        .spinner {
-          animation: spin 1s linear infinite;
-          transform-origin: center;
-        }
-
         @keyframes spin {
           to {
             transform: rotate(360deg);
@@ -147,9 +219,8 @@
         <span class="brand-name">Morporfiil</span>
       </div>
 
-      <div class="status-icon" aria-hidden="true">
+      <div class="status-icon checking" id="statusIcon" aria-hidden="true">
         <svg
-          id="statusIcon"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -157,20 +228,21 @@
           stroke-linejoin="round"
           stroke-width="1.7"
         >
-          <path d="M3 9a14 14 0 0 1 18 0" />
-          <path d="M6.5 12.5a9 9 0 0 1 11 0" />
-          <path d="M10 16a4 4 0 0 1 4 0" />
-          <path d="M12 20h.01" />
-          <path d="m3 3 18 18" />
+          <path d="M4 12.5 9.2 17 20 7" />
         </svg>
       </div>
 
-      <h1 id="heading">Checking your connection</h1>
+      <p class="eyebrow">Your space, in reach</p>
+      <h1 id="heading">Getting Morporfiil ready</h1>
       <p id="message" role="status" aria-live="polite">
-        Connecting securely to Morporfiil…
+        Checking your connection so we can open your account.
       </p>
-      <button id="retry" type="button" disabled>Checking connection…</button>
-      <p class="note">An internet connection is needed to use the app.</p>
+      <div class="status-label">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="statusText">Connecting</span>
+      </div>
+      <button id="retry" type="button" disabled>Opening app…</button>
+      <p class="note">An internet connection is needed to use Morporfiil.</p>
     </main>
 
     <script>
@@ -179,24 +251,31 @@
       const message = document.getElementById("message");
       const retryButton = document.getElementById("retry");
       const statusIcon = document.getElementById("statusIcon");
+      const statusText = document.getElementById("statusText");
       let connecting = false;
 
       function showOffline() {
         heading.textContent = "You're offline";
         message.textContent =
-          "Connect to the internet to open Morporfiil, then try again.";
+          "Reconnect to the internet and your Morporfiil account will be ready.";
+        statusText.textContent = "No connection";
         retryButton.disabled = false;
         retryButton.textContent = "Try again";
-        statusIcon.classList.remove("spinner");
+        statusIcon.classList.remove("checking");
+        statusIcon.classList.add("offline");
       }
 
       async function connect() {
         if (connecting) return;
         connecting = true;
-        heading.textContent = "Checking your connection";
-        message.textContent = "Connecting securely to Morporfiil…";
+        heading.textContent = "Getting Morporfiil ready";
+        message.textContent =
+          "Checking your connection so we can open your account.";
+        statusText.textContent = "Connecting";
         retryButton.disabled = true;
-        retryButton.textContent = "Checking connection…";
+        retryButton.textContent = "Opening app…";
+        statusIcon.classList.remove("offline");
+        statusIcon.classList.add("checking");
 
         const controller = new AbortController();
         const timeout = window.setTimeout(() => controller.abort(), 8000);
