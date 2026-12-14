@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { MorporfiilLandingPage } from "@/components/landing/morporfiil-landing-page";
+import { getSiteOrigin } from "@/lib/site";
 
 const title = "Morporfiil - People. Talent. Opportunities.";
 const description =
@@ -17,8 +19,30 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
   },
+  alternates: {
+    canonical: "/",
+  },
 };
 
 export default function MarketingHomePage() {
-  return <MorporfiilLandingPage />;
+  const origin = getSiteOrigin();
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "Morporfiil",
+    ...(origin ? { url: origin } : {}),
+    description:
+      "Morporfiil connects entertainment talent, recruiters, and creative service providers across India.",
+  };
+
+  return (
+    <>
+      <Script
+        id="organization-structured-data"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
+      <MorporfiilLandingPage />
+    </>
+  );
 }

@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Discover opportunities and creative providers | Morporfiil",
   description:
     "Browse live creative opportunities and service providers on Morporfiil.",
+  alternates: { canonical: "/discover" },
 };
 
 function DiscoverSkeleton() {

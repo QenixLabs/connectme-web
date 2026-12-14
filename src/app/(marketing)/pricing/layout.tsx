@@ -11,6 +11,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: { card: "summary" },
+  alternates: { canonical: "/pricing" },
 };
 
 export default function PricingLayout({
