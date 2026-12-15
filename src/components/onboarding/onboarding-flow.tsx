@@ -109,7 +109,7 @@ function RoleCard({
 }
 
 export function RoleScreen({
-  initialRole = "recruiter",
+  initialRole,
   onContinue,
   googleSignup = false,
 }: {
@@ -118,11 +118,14 @@ export function RoleScreen({
   googleSignup?: boolean;
 } = {}) {
   const router = useRouter();
-  const [selected, setSelected] = useState<Role>(initialRole);
+  const [selected, setSelected] = useState<Role>(initialRole ?? "recruiter");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [legalAccepted, setLegalAccepted] = useState(false);
   const [legalError, setLegalError] = useState<string | null>(null);
+  const rolePreselected = googleSignup && initialRole !== undefined;
+  const selectedRoleLabel =
+    selected === "provider" ? "Service Provider" : selected === "recruiter" ? "Recruiter" : "Talent";
 
   const handleContinue = async () => {
     if (googleSignup && !legalAccepted) {
@@ -175,24 +178,51 @@ export function RoleScreen({
 
       <section className="px-6 pt-6">
         <h1 className="text-[1.65rem] font-extrabold leading-[1.08] text-foreground">
-          {googleSignup ? (
-            <>Choose your role<br />on <span className="text-primary">Morporfiil.</span></>
+          {rolePreselected ? (
+            <>
+              Complete your
+              <br />
+              signup on <span className="text-primary">Morporfiil.</span>
+            </>
+          ) : googleSignup ? (
+            <>
+              Choose your role
+              <br />
+              on <span className="text-primary">Morporfiil.</span>
+            </>
           ) : (
-            <>How do you want to<br />be a part of <span className="text-primary">Morporfiil?</span></>
+            <>
+              How do you want to
+              <br />
+              be a part of <span className="text-primary">Morporfiil?</span>
+            </>
           )}
         </h1>
         <p className="mt-2 text-[0.78rem] font-medium text-muted-foreground">
-          {googleSignup
-            ? "Your Google account is verified. Choose a role to continue signup."
-            : "Choose your role to get a personalized experience."}
+          {rolePreselected
+            ? `Your Google account is verified. Continue as ${selectedRoleLabel}.`
+            : googleSignup
+              ? "Your Google account is verified. Choose a role to continue signup."
+              : "Choose your role to get a personalized experience."}
         </p>
       </section>
 
-      <section className="mt-5 grid gap-4 px-5">
-        <RoleCard role="recruiter" selected={selected === "recruiter"} onSelect={() => setSelected("recruiter")} />
-        <RoleCard role="talent" selected={selected === "talent"} onSelect={() => setSelected("talent")} />
-        <RoleCard role="provider" selected={selected === "provider"} onSelect={() => setSelected("provider")} />
-      </section>
+      {rolePreselected ? (
+        <section className="mt-5 px-5">
+          <div className="rounded-2xl border border-primary/30 bg-primary/5 px-5 py-4">
+            <p className="text-xs font-semibold text-muted-foreground">Selected role</p>
+            <p className="mt-1 text-lg font-extrabold text-foreground">
+              {selectedRoleLabel}
+            </p>
+          </div>
+        </section>
+      ) : (
+        <section className="mt-5 grid gap-4 px-5">
+          <RoleCard role="recruiter" selected={selected === "recruiter"} onSelect={() => setSelected("recruiter")} />
+          <RoleCard role="talent" selected={selected === "talent"} onSelect={() => setSelected("talent")} />
+          <RoleCard role="provider" selected={selected === "provider"} onSelect={() => setSelected("provider")} />
+        </section>
+      )}
 
       <div className="mt-auto px-5 pb-6 pt-5">
         {googleSignup ? (
@@ -215,13 +245,7 @@ export function RoleScreen({
           <span>
             {submitting
               ? "Preparing your signup..."
-              : `Continue as ${
-                  selected === "provider"
-                    ? "Service Provider"
-                    : selected === "recruiter"
-                      ? "Recruiter"
-                      : "Talent"
-                }`}
+              : `Continue as ${selectedRoleLabel}`}
           </span>
           {submitting ? <Loader2 size={21} className="animate-spin" /> : <ArrowRight size={21} />}
         </button>
