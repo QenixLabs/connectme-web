@@ -2306,8 +2306,8 @@ main.signup-shell {
   display: grid;
   grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem;
   align-items: center;
-  padding: 1.5rem 1.3rem 0.7rem;
-  & > div { justify-self: center; }
+  padding: max(1.5rem, env(safe-area-inset-top)) 1.3rem 0.7rem;
+  & > a { justify-self: center; }
 }
 
 @utility icon-button {

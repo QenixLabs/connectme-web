@@ -169,9 +169,10 @@ export function RoleScreen({
 
   return (
     <main className="screen role-screen">
-      <header className="role-header flex items-center">
+      <header className="role-header">
+        <span className="h-10 w-10" aria-hidden="true" />
         <MorporfiilLogo />
-        <span className="h-10 w-10" />
+        <span className="h-10 w-10" aria-hidden="true" />
       </header>
 
 

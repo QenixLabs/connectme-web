@@ -26,6 +26,20 @@ describe("RoleScreen Google signup", () => {
     expect(container.querySelectorAll("button.role-card")).toHaveLength(0);
   });
 
+  it("places the home link in the center column of the role header", () => {
+    const { container } = render(
+      <RoleScreen googleSignup initialRole="recruiter" />,
+    );
+    const header = container.querySelector("header.role-header");
+
+    expect(header).not.toBeNull();
+    if (!header) return;
+    expect(header.children).toHaveLength(3);
+    expect(header.children[0].getAttribute("aria-hidden")).toBe("true");
+    expect(header.children[1].getAttribute("aria-label")).toBe("Morporfiil home");
+    expect(header.children[2].getAttribute("aria-hidden")).toBe("true");
+  });
+
   it("keeps role selection available when Google signup has no callback role", () => {
     const { container } = render(<RoleScreen googleSignup />);
 

@@ -83,6 +83,14 @@ whether the site is reachable, then opens the hosted website. This provides an
 offline screen on launch; it does not cache the site or make app features
 available offline. API requests use the site's same-origin `/api/v1` proxy so
 the refresh cookie remains available to the WebView and sessions can persist.
+When a saved session is restored, the native app routes from home to the user's
+workspace.
+While the site is open, a connection banner reports when the device loses
+network access; reconnecting does not automatically reload the current page or
+risk losing form input. Android's system Back button follows WebView history and
+exits the app at the root screen. External links opened in a new tab use the
+system browser; Google account pages stay in the WebView to preserve the
+existing hosted OAuth callback flow.
 For Google sign-in to use the same first-party cookie path, configure the API's
 `GOOGLE_AUTH_REDIRECT_URI` as
 `https://www.morprofiil.in/api/v1/auth/google/callback` and add that exact URL

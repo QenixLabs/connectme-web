@@ -1,6 +1,8 @@
+import axios from "axios";
 import { createStore } from "zustand/vanilla";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { authApi } from "@/lib/api";
+import { getApiErrorMessage } from "@/lib/api/client";
 import { unregisterNativePushDevice } from "@/lib/native-push";
 import { tokenStorage } from "@/lib/token-storage";
 
@@ -135,11 +137,27 @@ export const authStore = createStore<AuthState>()(
         try {
           const { user } = await authApi.getCurrentUser();
           setSessionCookies(user);
-          set({ user, isAuthenticated: true, isLoading: false });
-        } catch {
-          clearSessionCookies();
-          tokenStorage.setToken(null);
-          set({ user: null, accessToken: null, isAuthenticated: false, isLoading: false });
+          set({ user, isAuthenticated: true, isLoading: false, error: null });
+        } catch (error: unknown) {
+          if (axios.isAxiosError(error) && error.response?.status === 401) {
+            clearSessionCookies();
+            tokenStorage.setToken(null);
+            set({
+              user: null,
+              accessToken: null,
+              isAuthenticated: false,
+              isLoading: false,
+              error: null,
+            });
+            return;
+          }
+
+          const message = getApiErrorMessage(
+            error,
+            "Could not restore your session. Check your connection and try again.",
+          );
+          console.error("Could not restore the signed-in user:", message);
+          set({ isLoading: false, error: message });
         }
       },
 

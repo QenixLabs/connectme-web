@@ -194,8 +194,23 @@ apiClient.interceptors.response.use(
             tokenStorage.setToken(access_token);
             processQueue(null, access_token);
           })
-          .catch((err) => {
-            processQueue(err as Error, null);
+          .catch((err: unknown) => {
+            const refreshError =
+              err instanceof Error
+                ? err
+                : new Error("Could not refresh the authentication session.");
+            processQueue(refreshError, null);
+            if (!axios.isAxiosError(err) || err.response?.status !== 401) {
+              console.error(
+                "Could not refresh the authentication session:",
+                getApiErrorMessage(
+                  err,
+                  "Check your connection and try again.",
+                ),
+              );
+              return;
+            }
+
             tokenStorage.setToken(null);
             if (typeof window !== "undefined") {
               document.cookie =
@@ -204,6 +219,8 @@ apiClient.interceptors.response.use(
                 "user_role=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
               document.cookie =
                 "onboarding_completed=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
+              document.cookie =
+                "user_capabilities=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
               localStorage.removeItem("auth-storage");
               window.location.href = "/auth/login";
             }

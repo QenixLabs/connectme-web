@@ -10,6 +10,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, Eye, EyeOff, Loader2, LockKeyhole, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { toastFormError } from "@/lib/form-feedback";
+import { getAuthenticatedRedirectPath } from "@/lib/auth-navigation";
 import { useAuthStore } from "@/providers/auth-store-provider";
 import { SocialAuthButtons } from "@/components/auth/social-auth-buttons";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -30,13 +31,6 @@ const signInSchema = z.object({
 });
 
 type SignInValues = z.infer<typeof signInSchema>;
-
-const ROLE_HOME: Record<string, string> = {
-  talent: "/talent/dashboard",
-  recruiter: "/recruiter/dashboard",
-  provider: "/provider/dashboard",
-  admin: "/admin/dashboard",
-};
 
 export function SignInForm() {
   const router = useRouter();
@@ -61,27 +55,9 @@ export function SignInForm() {
 
   useEffect(() => {
     if (isAuthenticated && user) {
-      const done = user.onboarding_completed || user.onboarding_exempted;
-      if (!done) {
-        const onboardingTarget =
-          user.role === "provider"
-            ? "/provider/onboarding"
-            : user.role === "recruiter"
-              ? "/auth/recruiter/signup?resume=1"
-              : "/auth/talent/signup?resume=1";
-        router.push(onboardingTarget);
-        return;
-      }
-      const redirect = searchParams.get("redirect");
-      if (redirect && redirect.startsWith("/") && !redirect.startsWith("/auth/talent/signup") && !redirect.startsWith("/auth/recruiter/signup")) {
-        router.push(redirect);
-        return;
-      }
-      const target =
-        user.role === "talent" && user.username
-          ? `/talent/${user.username}`
-          : ROLE_HOME[user.role] ?? "/";
-      router.push(target);
+      router.push(
+        getAuthenticatedRedirectPath(user, searchParams.get("redirect")),
+      );
     }
   }, [isAuthenticated, user, router, searchParams]);
 

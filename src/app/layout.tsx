@@ -10,6 +10,10 @@ import { ThemeProvider } from "@/providers/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { NotificationToastListener } from "@/components/notifications/notification-toast-listener";
 import { NativePushRegistration } from "@/components/notifications/native-push-registration";
+import {
+  NativeAppExperience,
+  NetworkStatusBanner,
+} from "@/components/native-app-experience";
 import Script from "next/script";
 import "./globals.css";
 
@@ -78,6 +82,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#1A5BDB",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -134,6 +139,8 @@ export default function RootLayout({
         <ServiceWorkerRegistration />
         <ThemeProvider>
           <AuthStoreProvider>
+            <NativeAppExperience />
+            <NetworkStatusBanner />
             <NativePushRegistration />
             <SocketProvider>
               <QueryProvider>
