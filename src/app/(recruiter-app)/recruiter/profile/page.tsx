@@ -323,6 +323,19 @@ export default function RecruiterProfilePage() {
             </Link>
           </div>
         </section>
+        {profile?.slug && (
+          <div className="mt-2 flex justify-end">
+            <Link
+              href={`/recruiter/${profile.slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#E6EAF0] bg-white px-4 text-[13px] font-semibold text-[#3E4C63] shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition-colors hover:border-morporfiil/40"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              View public profile
+            </Link>
+          </div>
+        )}
 
         {/* 3 — Credibility: trust score + verification merged */}
         <section aria-label="Credibility" className="mt-5">

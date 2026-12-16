@@ -20,6 +20,7 @@ import {
   ShieldCheck,
   Headphones,
   Sparkles,
+  ExternalLink,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/providers/auth-store-provider";
@@ -170,12 +171,14 @@ export function TopBar({ navItems, role, showUserMenu = false }: TopBarProps) {
     user?.role === "provider" || user?.account_capabilities?.includes("provider") === true;
   const profileHref =
     role === "recruiter"
-      ? profile?.slug
-        ? `/recruiter/${profile.slug}`
-        : "/recruiter/profile/edit"
+      ? "/recruiter/profile"
       : role === "provider"
         ? "/provider/profile"
         : "/talent/profile";
+  const publicProfileHref =
+    role === "recruiter" && profile?.slug
+      ? `/recruiter/${profile.slug}`
+      : null;
 
   return (
     <DropdownMenu>
@@ -286,6 +289,14 @@ export function TopBar({ navItems, role, showUserMenu = false }: TopBarProps) {
                     Profile
                   </Link>
                 </DropdownMenuItem>
+                {publicProfileHref && (
+                  <DropdownMenuItem asChild>
+                    <Link href={publicProfileHref} className="cursor-pointer">
+                      <ExternalLink className="mr-2 size-4" />
+                      View public profile
+                    </Link>
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem asChild>
                   <Link href="/recruiter/verify-documents" className="cursor-pointer">
                     <ShieldCheck className="mr-2 size-4" />

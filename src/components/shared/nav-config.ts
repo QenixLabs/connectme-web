@@ -51,6 +51,7 @@ export const recruiterNavItems: NavItem[] = [
   { label: "Team", href: "/recruiter/team", icon: Users },
   { label: "Messages", href: "/recruiter/messages", icon: MessageSquare },
   { label: "Support", href: "/recruiter/support", icon: Headphones },
+  { label: "Profile", href: "/recruiter/profile", icon: User },
 ];
 
 export const recruiterBottomNavItems: NavItem[] = [
