@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { Capacitor } from "@capacitor/core";
+import { Share } from "@capacitor/share";
 
 import {
   buildCanonicalProfileUrl,
@@ -29,6 +31,7 @@ import {
   renderShareCard,
   shareCardFileName,
 } from "@/lib/share-card";
+import { shareFileNatively } from "@/lib/native-share";
 import { isLocalOrigin, resolveSiteOrigin } from "@/lib/site";
 import {
   profileSharesApi,
@@ -380,7 +383,7 @@ export function useShareProfile({
         return "failed";
       }
 
-      if (!canShareFiles([file])) {
+      if (!Capacitor.isNativePlatform() && !canShareFiles([file])) {
         return "unsupported";
       }
 
@@ -393,12 +396,19 @@ export function useShareProfile({
           ? options.text
           : `${options.text}\n${activeUrl}`;
 
-        await navigator.share({
-          files: [file],
-          text: captionText,
-          // FIX: Intentionally omit `title` and `url`. When sharing files, 
-          // passing multiple intent fields confuses Android/WhatsApp into splitting messages.
-        });
+        if (Capacitor.isNativePlatform()) {
+          await shareFileNatively({
+            file,
+            fileName: file.name,
+            title: options.title,
+            text: captionText,
+          });
+        } else {
+          await navigator.share({
+            files: [file],
+            text: captionText,
+          });
+        }
         return "shared";
       } catch (error) {
         // The user closed the share sheet — that is not a failure.
@@ -426,7 +436,9 @@ export function useShareProfile({
         target: customTarget,
         url,
         message,
-        canShareFiles: file ? canShareFiles([file]) : false,
+        canShareFiles:
+          file !== null &&
+          (Capacitor.isNativePlatform() || canShareFiles([file])),
       });
 
       return { ...plan, file, target: customTarget, url };
@@ -442,14 +454,22 @@ export function useShareProfile({
         const captionText = prepared.text.includes(prepared.url)
           ? prepared.text
           : `${prepared.text}\n${prepared.url}`;
-        const sharePromise = navigator.share({
-          files: [prepared.file],
-          text: captionText,
-        });
         setIsBusy(true);
         setError(null);
         setStatus(null);
-        await sharePromise;
+        if (Capacitor.isNativePlatform()) {
+          await shareFileNatively({
+            file: prepared.file,
+            fileName: shareCardFileName(prepared.target),
+            title: prepared.title,
+            text: captionText,
+          });
+        } else {
+          await navigator.share({
+            files: [prepared.file],
+            text: captionText,
+          });
+        }
 
         const feedback = buildWhatsAppShareFeedback("shared");
         void recordEvent({
@@ -574,7 +594,7 @@ export function useShareProfile({
         return false;
       }
 
-      if (!isNativeShareSupported()) {
+      if (!Capacitor.isNativePlatform() && !isNativeShareSupported()) {
         toast.info("Sharing is not supported here — copying the link instead.");
         return copyLink();
       }
@@ -585,18 +605,25 @@ export function useShareProfile({
           const file = new File([card.blob], shareCardFileName(stableTarget), {
             type: "image/png",
           });
-          if (canShareFiles([file])) {
-            // FIX: Combine link with text and exclude `title` to enforce single WhatsApp message 
+          if (Capacitor.isNativePlatform() || canShareFiles([file])) {
             const captionText = shareText.includes(canonicalUrl)
               ? shareText
               : `${shareText}\n${canonicalUrl}`;
 
-            await navigator.share({
-              files: [file],
-              text: captionText,
-              // Omitted: `title` and `url` to prevent intent splitting
-            });
-            
+            if (Capacitor.isNativePlatform()) {
+              await shareFileNatively({
+                file,
+                fileName: file.name,
+                title: `${stableTarget.name} on ${SHARE_BRAND}`,
+                text: captionText,
+              });
+            } else {
+              await navigator.share({
+                files: [file],
+                text: captionText,
+              });
+            }
+
             toast.success("Shared");
             void recordEvent({
               type: SHARE_EVENT_TYPES.nativeShare,
@@ -608,17 +635,28 @@ export function useShareProfile({
           // File sharing unsupported — fall back to the plain URL share.
         } catch (error) {
           if (isAbortError(error)) return false;
+          if (Capacitor.isNativePlatform()) {
+            toast.error("Couldn't attach the profile card to the share.");
+            return false;
+          }
         }
       }
 
       try {
-        // Fallback for non-file native sharing (e.g. basic web links)
-        // Here, it is safe to keep title and url because no files are attached.
-        await navigator.share({
-          title: `${stableTarget.name} on ${SHARE_BRAND}`,
-          text: shareText,
-          url: canonicalUrl,
-        });
+        const title = `${stableTarget.name} on ${SHARE_BRAND}`;
+        if (Capacitor.isNativePlatform()) {
+          await Share.share({
+            title,
+            text: `${shareText}\n${canonicalUrl}`,
+            dialogTitle: title,
+          });
+        } else {
+          await navigator.share({
+            title,
+            text: shareText,
+            url: canonicalUrl,
+          });
+        }
         toast.success("Shared");
         void recordEvent({
           type: SHARE_EVENT_TYPES.nativeShare,
@@ -744,7 +782,8 @@ export function useShareProfile({
               target: activeTarget,
               url: activeUrl,
               message: options?.message,
-              canShareFiles: canShareFilesSync(),
+              canShareFiles:
+                Capacitor.isNativePlatform() || canShareFilesSync(),
             });
 
             if (plan.mode === "file") {
@@ -840,7 +879,7 @@ export function useShareProfile({
             break;
           }
           case "more": {
-            if (isNativeShareSupported()) {
+            if (Capacitor.isNativePlatform() || isNativeShareSupported()) {
               await shareNative({ withCard: true });
             } else {
               await copyLink();
