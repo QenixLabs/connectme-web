@@ -3,7 +3,9 @@ export function getCroppedImg(
   pixelCrop: { x: number; y: number; width: number; height: number },
 ): Promise<File> {
   const image = new Image();
-  image.crossOrigin = "anonymous";
+  if (/^https?:\/\//i.test(imageSrc)) {
+    image.crossOrigin = "anonymous";
+  }
 
   return new Promise((resolve, reject) => {
     image.onload = () => {
