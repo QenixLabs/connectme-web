@@ -9,8 +9,14 @@ import type { PluginListenerHandle } from "@capacitor/core";
 import { usePathname, useRouter } from "next/navigation";
 import { WifiOff } from "lucide-react";
 import { toast } from "sonner";
+import { authApi } from "@/lib/api";
 import { getAuthenticatedRedirectPath } from "@/lib/auth-navigation";
+import {
+  setGoogleMobilePendingSignupToken,
+  takeGoogleMobileCodeVerifier,
+} from "@/lib/mobile-google-auth";
 import { useAuthStore } from "@/providers/auth-store-provider";
+import { authStore } from "@/stores/auth-store";
 
 function logNativeError(action: string, error: unknown) {
   console.error(
@@ -50,6 +56,66 @@ export function NativeAppExperience() {
 
     let disposed = false;
     let backButtonListener: PluginListenerHandle | undefined;
+    let appUrlOpenListener: PluginListenerHandle | undefined;
+    const handledGoogleUrls = new Set<string>();
+
+    const handleGoogleCallback = async (rawUrl: string) => {
+      let callbackUrl: URL;
+      try {
+        callbackUrl = new URL(rawUrl);
+      } catch {
+        return;
+      }
+      if (
+        callbackUrl.protocol !== "morporfiil:" ||
+        callbackUrl.hostname !== "auth" ||
+        callbackUrl.pathname !== "/google" ||
+        handledGoogleUrls.has(callbackUrl.href)
+      ) {
+        return;
+      }
+      handledGoogleUrls.add(callbackUrl.href);
+      void Browser.close().catch((error: unknown) => {
+        logNativeError("Could not close the Google sign-in browser", error);
+      });
+
+      const callbackError = callbackUrl.searchParams.get("error");
+      if (callbackError) {
+        takeGoogleMobileCodeVerifier();
+        const safeError = /^[A-Z0-9_.-]{1,64}$/.test(callbackError)
+          ? callbackError
+          : "GOOGLE_TOKEN_EXCHANGE_FAILED";
+        router.replace(`/auth?mode=signin&google_error=${encodeURIComponent(safeError)}`);
+        return;
+      }
+
+      const code = callbackUrl.searchParams.get("code");
+      const verifier = takeGoogleMobileCodeVerifier();
+      if (!code || !verifier) {
+        router.replace("/auth?mode=signin&google_error=GOOGLE_STATE_EXPIRED");
+        return;
+      }
+
+      try {
+        const result = await authApi.exchangeMobileGoogleCode(code, verifier);
+        if ("pending_signup_token" in result) {
+          setGoogleMobilePendingSignupToken(result.pending_signup_token);
+          const role = result.role ? `&role=${encodeURIComponent(result.role)}` : "";
+          router.replace(`/auth?mode=signup&google_signup=1${role}`);
+          return;
+        }
+
+        authStore.getState().setAccessToken(result.access_token);
+        await authStore.getState().fetchUser();
+        if (!authStore.getState().isAuthenticated) {
+          throw new Error("The app could not restore the Google sign-in session.");
+        }
+        router.replace("/auth/callback/google");
+      } catch (error: unknown) {
+        logNativeError("Google sign-in callback failed", error);
+        router.replace("/auth?mode=signin&google_error=GOOGLE_TOKEN_EXCHANGE_FAILED");
+      }
+    };
 
     void App.addListener("backButton", ({ canGoBack }) => {
       if (canGoBack) {
@@ -71,6 +137,32 @@ export function NativeAppExperience() {
       })
       .catch((error: unknown) => {
         logNativeError("Could not register the Android back-button listener", error);
+      });
+
+    void App.addListener("appUrlOpen", ({ url }) => {
+      void handleGoogleCallback(url);
+    })
+      .then((listener) => {
+        if (disposed) {
+          void listener.remove().catch((error: unknown) => {
+            logNativeError("Could not remove the Android app-link listener", error);
+          });
+          return;
+        }
+        appUrlOpenListener = listener;
+      })
+      .catch((error: unknown) => {
+        logNativeError("Could not register the Android app-link listener", error);
+      });
+
+    void App.getLaunchUrl()
+      .then((launchUrl) => {
+        if (!disposed && launchUrl?.url) {
+          void handleGoogleCallback(launchUrl.url);
+        }
+      })
+      .catch((error: unknown) => {
+        logNativeError("Could not read the Android launch URL", error);
       });
 
     const handleExternalLink = (event: MouseEvent) => {
@@ -119,8 +211,13 @@ export function NativeAppExperience() {
           logNativeError("Could not remove the Android back-button listener", error);
         });
       }
+      if (appUrlOpenListener) {
+        void appUrlOpenListener.remove().catch((error: unknown) => {
+          logNativeError("Could not remove the Android app-link listener", error);
+        });
+      }
     };
-  }, []);
+  }, [router]);
 
   return null;
 }

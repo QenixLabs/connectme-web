@@ -219,7 +219,7 @@
         <span class="brand-name">Morporfiil</span>
       </div>
 
-      <div class="status-icon checking" id="statusIcon" aria-hidden="true">
+      <div class="status-icon offline" aria-hidden="true">
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -232,73 +232,16 @@
         </svg>
       </div>
 
-      <p class="eyebrow">Your space, in reach</p>
-      <h1 id="heading">Getting Morporfiil ready</h1>
-      <p id="message" role="status" aria-live="polite">
-        Checking your connection so we can open your account.
+      <p class="eyebrow">App configuration required</p>
+      <h1>Unable to open Morporfiil</h1>
+      <p role="status" aria-live="polite">
+        The hosted app could not be loaded. Check your connection and app configuration.
       </p>
       <div class="status-label">
         <span class="status-dot" aria-hidden="true"></span>
-        <span id="statusText">Connecting</span>
+        <span>Offline</span>
       </div>
-      <button id="retry" type="button" disabled>Opening app…</button>
-      <p class="note">An internet connection is needed to use Morporfiil.</p>
+      <p class="note">An internet connection is required to use Morporfiil.</p>
     </main>
-
-    <script>
-      const SITE_URL = __SITE_URL_JSON__;
-      const heading = document.getElementById("heading");
-      const message = document.getElementById("message");
-      const retryButton = document.getElementById("retry");
-      const statusIcon = document.getElementById("statusIcon");
-      const statusText = document.getElementById("statusText");
-      let connecting = false;
-
-      function showOffline() {
-        heading.textContent = "You're offline";
-        message.textContent =
-          "Reconnect to the internet and your Morporfiil account will be ready.";
-        statusText.textContent = "No connection";
-        retryButton.disabled = false;
-        retryButton.textContent = "Try again";
-        statusIcon.classList.remove("checking");
-        statusIcon.classList.add("offline");
-      }
-
-      async function connect() {
-        if (connecting) return;
-        connecting = true;
-        heading.textContent = "Getting Morporfiil ready";
-        message.textContent =
-          "Checking your connection so we can open your account.";
-        statusText.textContent = "Connecting";
-        retryButton.disabled = true;
-        retryButton.textContent = "Opening app…";
-        statusIcon.classList.remove("offline");
-        statusIcon.classList.add("checking");
-
-        const controller = new AbortController();
-        const timeout = window.setTimeout(() => controller.abort(), 8000);
-
-        try {
-          await fetch(SITE_URL, {
-            method: "HEAD",
-            mode: "no-cors",
-            cache: "no-store",
-            signal: controller.signal,
-          });
-          window.location.replace(SITE_URL);
-        } catch {
-          showOffline();
-        } finally {
-          window.clearTimeout(timeout);
-          connecting = false;
-        }
-      }
-
-      retryButton.addEventListener("click", connect);
-      window.addEventListener("online", connect);
-      connect();
-    </script>
   </body>
 </html>

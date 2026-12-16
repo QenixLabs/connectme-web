@@ -75,26 +75,32 @@ review rules; test all flows and ensure the app provides a complete mobile
 experience before submission.
 
 The URL is read from `CAPACITOR_SERVER_URL`, falling back to
-`NEXT_PUBLIC_SITE_URL`; it must use HTTPS. `CAPACITOR_API_URL` controls the API
-host allowed for native redirects and falls back to `NEXT_PUBLIC_API_URL`.
+`NEXT_PUBLIC_SITE_URL`; it must use HTTPS. API requests use the site's
+same-origin `/api/v1` proxy, so the API origin is not allowlisted.
 `CAPACITOR_APP_ID` can override the current ID (`com.morporfiil.app`).
-The app starts from a bundled branded loading/connection screen, checks
-whether the site is reachable, then opens the hosted website. This provides an
-offline screen on launch; it does not cache the site or make app features
-available offline. API requests use the site's same-origin `/api/v1` proxy so
-the refresh cookie remains available to the WebView and sessions can persist.
+Capacitor opens the hosted HTTPS origin directly so
+the app origin is also the native bridge origin; the local web asset is only a
+sync placeholder and no longer redirects between origins. The app requires an
+internet connection and does not cache the site or provide offline features.
+Same-origin API requests keep the refresh cookie available to the WebView so
+sessions can persist.
 When a saved session is restored, the native app routes from home to the user's
 workspace.
 While the site is open, a connection banner reports when the device loses
 network access; reconnecting does not automatically reload the current page or
 risk losing form input. Android's system Back button follows WebView history and
 exits the app at the root screen. External links opened in a new tab use the
-system browser; Google account pages stay in the WebView to preserve the
-existing hosted OAuth callback flow.
-For Google sign-in to use the same first-party cookie path, configure the API's
+system browser. Android Google sign-in also uses the system browser rather than
+the embedded WebView, so it can use the device's browser account session. The
+API returns to the app through the `morporfiil://auth/google` deep link with a
+short-lived, PKCE-protected one-time code; the app exchanges that code through
+the same-origin API proxy, which sets the app's HTTP-only session cookies.
+The Google OAuth redirect URI remains the API callback; configure the API's
 `GOOGLE_AUTH_REDIRECT_URI` as
 `https://www.morprofiil.in/api/v1/auth/google/callback` and add that exact URL
-to the Google OAuth client's authorized redirect URIs.
+to the Google OAuth client's authorized redirect URIs. Run
+`npm run android:sync` and rebuild/reinstall the Android app after changing
+the deep-link intent filter or Capacitor configuration.
 
 ```bash
 npm install
@@ -102,10 +108,9 @@ npm run android:sync
 npm run android:open
 ```
 
-Run `npm run android:sync` before building so the local connection screen uses
-the configured hosted URL. Google sign-in, file/camera flows, and external
-payment redirects still need device testing; Google may require a native/system-browser
-OAuth flow instead of an embedded WebView. Android Studio/JDK/SDK are required.
+Run `npm run android:sync` before building so native plugins and the app
+configuration are synchronized. Google sign-in, file/camera flows, and external
+payment redirects still need device testing. Android Studio/JDK/SDK are required.
 Building iOS requires macOS and Xcode.
 
 ### Android push notifications
@@ -113,11 +118,14 @@ Building iOS requires macOS and Xcode.
 Push delivery uses Firebase Cloud Messaging. Create an Android app in Firebase
 with the same application ID as `CAPACITOR_APP_ID` and place its
 `google-services.json` at `android/app/google-services.json` (this file is
-git-ignored). Configure the Firebase service-account JSON as
-`FIREBASE_SERVICE_ACCOUNT_JSON` in the API environment; never put the
-service-account private key in the web app. After deploying the web and API
-changes, sync and rebuild the Android project. The app asks for permission
-after sign-in only when the API confirms push delivery is configured.
+git-ignored). Android builds fail if this file is missing so a push-disabled
+APK cannot be produced accidentally. Run `npm run android:sync` after changing
+Capacitor dependencies or config; it registers the installed native plugins in
+the Android project before you build. The app manifest declares Android 13+
+notification permission, which is requested after sign-in only when the API
+confirms push delivery is configured. Configure the Firebase service-account
+JSON as `FIREBASE_SERVICE_ACCOUNT_JSON` in the API environment; never put the
+service-account private key in the web app.
 
 ## Project Structure
 

@@ -31,6 +31,36 @@ afterEach(() => {
 });
 
 describe("apiClient session refresh", () => {
+  it("does not refresh or redirect for a failed public mobile Google exchange", async () => {
+    const requestedUrls: string[] = [];
+    apiClient.defaults.adapter = async (config) => {
+      requestedUrls.push(config.url || "");
+      const response: AxiosResponse = {
+        config,
+        data: { message: "Invalid Google exchange code" },
+        headers: new AxiosHeaders(),
+        status: 401,
+        statusText: "Unauthorized",
+      };
+      throw new AxiosError(
+        "Request failed with status code 401",
+        "ERR_BAD_REQUEST",
+        config,
+        undefined,
+        response,
+      );
+    };
+
+    await expect(
+      apiClient.post("/auth/mobile/google/exchange", {
+        code: "a".repeat(64),
+        code_verifier: "v".repeat(43),
+      }),
+    ).rejects.toMatchObject({ response: { status: 401 } });
+
+    expect(requestedUrls).toEqual(["/auth/mobile/google/exchange"]);
+  });
+
   it("preserves saved auth when refresh fails temporarily", async () => {
     const adapter: AxiosAdapter = (config) => {
       const status = config.url === "/auth/refresh" ? 503 : 401;

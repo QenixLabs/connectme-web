@@ -117,6 +117,7 @@ const isPublicEndpoint = (url: string): boolean => {
     "/auth/refresh",
     "/auth/check",
     "/auth/google",
+    "/auth/mobile/google/",
   ];
   return publicPaths.some((path) => url.includes(path));
 };

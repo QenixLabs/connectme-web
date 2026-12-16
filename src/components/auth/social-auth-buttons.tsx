@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { API_BASE_URL } from "@/lib/api/client";
+import { openGoogleAuthInSystemBrowser } from "@/lib/mobile-google-auth";
+import { toast } from "sonner";
 
 interface SocialAuthButtonsProps {
   className?: string;
@@ -36,9 +38,19 @@ export function SocialAuthButtons({ className, googleOnly = false, role, mode = 
     if (redirecting) return;
     setRedirecting(true);
     const url = googleUrl(mode, role);
-    // Give the button a frame to show its loading state before navigating.
     window.setTimeout(() => {
-      window.location.href = url;
+      void openGoogleAuthInSystemBrowser(url)
+        .then((openedInSystemBrowser) => {
+          if (!openedInSystemBrowser) window.location.href = url;
+        })
+        .catch((error: unknown) => {
+          console.error(
+            "Could not open Google sign-in:",
+            error instanceof Error ? error.message : "unknown error",
+          );
+          setRedirecting(false);
+          toast.error("Couldn't start Google sign-in. Please try again.");
+        });
     }, 60);
   };
 

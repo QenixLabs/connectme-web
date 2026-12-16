@@ -42,6 +42,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { authApi, talentApi } from "@/lib/api";
 import { API_BASE_URL } from "@/lib/api/client";
+import { openGoogleAuthInSystemBrowser } from "@/lib/mobile-google-auth";
 import { LegalConsent } from "@/components/auth/legal-consent";
 import { useAuthStore } from "@/providers/auth-store-provider";
 import { OtpInput } from "@/components/ui/otp-input";
@@ -213,8 +214,18 @@ function AccountStep({ account, setAccount, onContinue }: { account: Account; se
   const [checkingUsername, setCheckingUsername] = useState(false);
   const [agreementError, setAgreementError] = useState<string | null>(null);
 
-  const handleGoogleSignup = () => {
-    window.location.href = `${API_BASE_URL}/auth/google?intent=signup&role=talent`;
+  const handleGoogleSignup = async () => {
+    const url = `${API_BASE_URL}/auth/google?intent=signup&role=talent`;
+    try {
+      const openedInSystemBrowser = await openGoogleAuthInSystemBrowser(url);
+      if (!openedInSystemBrowser) window.location.href = url;
+    } catch (error: unknown) {
+      console.error(
+        "Could not open Google signup:",
+        error instanceof Error ? error.message : "unknown error",
+      );
+      toast.error("Couldn't start Google sign-up. Please try again.");
+    }
   };
   const checks = passwordRules.map(({ test }) => test(account.password));
   const update = (field: keyof Account, value: string) => {

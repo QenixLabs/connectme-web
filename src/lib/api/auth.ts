@@ -1,13 +1,30 @@
 import { apiClient } from "./client";
+import type { MobileGoogleExchangeResult } from "@/lib/mobile-google-auth";
 
 export const authApi = {
+  exchangeMobileGoogleCode: async (
+    code: string,
+    code_verifier: string,
+  ): Promise<MobileGoogleExchangeResult> => {
+    const response = await apiClient.post("/auth/mobile/google/exchange", {
+      code,
+      code_verifier,
+    });
+    return response.data;
+  },
+
   completeGoogleSignup: async (
     role: "talent" | "recruiter" | "provider",
     terms_accepted: true,
+    pending_signup_token?: string,
   ) => {
-    const response = await apiClient.post("/auth/google/complete-signup", {
+    const endpoint = pending_signup_token
+      ? "/auth/mobile/google/complete-signup"
+      : "/auth/google/complete-signup";
+    const response = await apiClient.post(endpoint, {
       role,
       terms_accepted,
+      ...(pending_signup_token ? { pending_signup_token } : {}),
     });
     return response.data;
   },

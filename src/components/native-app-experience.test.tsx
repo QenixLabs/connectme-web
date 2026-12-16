@@ -8,6 +8,14 @@ const mocks = vi.hoisted(() => ({
   addAppListener: vi.fn(),
   exitApp: vi.fn(),
   openBrowser: vi.fn(),
+  closeBrowser: vi.fn(),
+  getLaunchUrl: vi.fn().mockResolvedValue(undefined),
+  exchangeMobileGoogleCode: vi.fn(),
+  storeAuth: {
+    isAuthenticated: false,
+    setAccessToken: vi.fn(),
+    fetchUser: vi.fn(),
+  },
   toastSuccess: vi.fn(),
   routerReplace: vi.fn(),
   pathname: "/",
@@ -44,11 +52,20 @@ vi.mock("@capacitor/app", () => ({
   App: {
     addListener: mocks.addAppListener,
     exitApp: mocks.exitApp,
+    getLaunchUrl: mocks.getLaunchUrl,
   },
 }));
 
 vi.mock("@capacitor/browser", () => ({
-  Browser: { open: mocks.openBrowser },
+  Browser: { open: mocks.openBrowser, close: mocks.closeBrowser },
+}));
+
+vi.mock("@/lib/api", () => ({
+  authApi: { exchangeMobileGoogleCode: mocks.exchangeMobileGoogleCode },
+}));
+
+vi.mock("@/stores/auth-store", () => ({
+  authStore: { getState: () => mocks.storeAuth },
 }));
 
 vi.mock("@capacitor/network", () => ({
@@ -78,6 +95,11 @@ describe("NativeAppExperience", () => {
     mocks.authState.hasHydrated = false;
     mocks.authState.isAuthenticated = false;
     mocks.authState.user = null;
+    mocks.storeAuth.isAuthenticated = false;
+    mocks.storeAuth.setAccessToken.mockReset();
+    mocks.storeAuth.fetchUser.mockReset();
+    mocks.getLaunchUrl.mockResolvedValue(undefined);
+    window.sessionStorage.clear();
     vi.clearAllMocks();
   });
 
@@ -105,8 +127,8 @@ describe("NativeAppExperience", () => {
   it("uses browser history for Android back and exits only at the root", async () => {
     let handleBack: ((event: { canGoBack: boolean }) => void) | undefined;
     mocks.addAppListener.mockImplementation(
-      (_event: string, callback: (event: { canGoBack: boolean }) => void) => {
-        handleBack = callback;
+      (event: string, callback: (event: { canGoBack: boolean }) => void) => {
+        if (event === "backButton") handleBack = callback;
         return Promise.resolve({
           remove: vi.fn().mockResolvedValue(undefined),
         });
@@ -114,9 +136,8 @@ describe("NativeAppExperience", () => {
     );
     mocks.isNative = true;
     mocks.exitApp.mockResolvedValue(undefined);
-
     render(<NativeAppExperience />);
-    await waitFor(() => expect(handleBack).toBeDefined());
+    await waitFor(() => expect(mocks.addAppListener).toHaveBeenCalled());
 
     const back = vi.spyOn(window.history, "back").mockImplementation(() => {});
     await act(async () => handleBack?.({ canGoBack: true }));
@@ -126,7 +147,7 @@ describe("NativeAppExperience", () => {
     expect(mocks.exitApp).toHaveBeenCalledOnce();
   });
 
-  it("opens external new-tab links in the system browser but leaves Google auth embedded", () => {
+  it("opens external new-tab links in the system browser", () => {
     mocks.isNative = true;
     mocks.openBrowser.mockResolvedValue(undefined);
     render(<NativeAppExperience />);
@@ -141,14 +162,46 @@ describe("NativeAppExperience", () => {
       toolbarColor: "#1A5BDB",
     });
 
-    const googleAuth = document.createElement("a");
-    googleAuth.href = "https://accounts.google.com/signin";
-    googleAuth.target = "_blank";
-    document.body.append(googleAuth);
-    fireEvent.click(googleAuth);
     expect(mocks.openBrowser).toHaveBeenCalledOnce();
     external.remove();
-    googleAuth.remove();
+  });
+
+  it("exchanges the Android Google deep-link code and restores the app session", async () => {
+    let handleAppUrlOpen: ((event: { url: string }) => void) | undefined;
+    mocks.isNative = true;
+    mocks.openBrowser.mockResolvedValue(undefined);
+    mocks.closeBrowser.mockResolvedValue(undefined);
+    mocks.exchangeMobileGoogleCode.mockResolvedValue({
+      access_token: "access-token",
+      refresh_token: "refresh-token",
+    });
+    mocks.storeAuth.fetchUser.mockImplementation(async () => {
+      mocks.storeAuth.isAuthenticated = true;
+    });
+    mocks.addAppListener.mockImplementation(
+      (event: string, callback: (event: { url: string }) => void) => {
+        if (event === "appUrlOpen") handleAppUrlOpen = callback;
+        return Promise.resolve({ remove: vi.fn().mockResolvedValue(undefined) });
+      },
+    );
+    window.sessionStorage.setItem("google-mobile-code-verifier", "v".repeat(43));
+
+    render(<NativeAppExperience />);
+    await waitFor(() => expect(handleAppUrlOpen).toBeDefined());
+    act(() =>
+      handleAppUrlOpen?.({
+        url: `morporfiil://auth/google?code=${"a".repeat(64)}`,
+      }),
+    );
+
+    await waitFor(() =>
+      expect(mocks.routerReplace).toHaveBeenCalledWith("/auth/callback/google"),
+    );
+    expect(mocks.exchangeMobileGoogleCode).toHaveBeenCalledWith(
+      "a".repeat(64),
+      "v".repeat(43),
+    );
+    expect(mocks.storeAuth.setAccessToken).toHaveBeenCalledWith("access-token");
   });
 });
 

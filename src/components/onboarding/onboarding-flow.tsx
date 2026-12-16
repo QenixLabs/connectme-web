@@ -16,6 +16,10 @@ import logoImage from "@/assets/morporfiil-logo-orange.png";
 import { authApi } from "@/lib/api";
 import { authStore } from "@/stores/auth-store";
 import { LegalConsent } from "@/components/auth/legal-consent";
+import {
+  clearGoogleMobilePendingSignupToken,
+  getGoogleMobilePendingSignupToken,
+} from "@/lib/mobile-google-auth";
 
 /**
  * Migrated from design-pixel-perfect/src/routes/index.tsx.
@@ -141,7 +145,13 @@ export function RoleScreen({
       setError(null);
       try {
         authStore.getState().setAccessToken(null);
-        await authApi.completeGoogleSignup(selected, true);
+        const pendingSignupToken = getGoogleMobilePendingSignupToken();
+        await authApi.completeGoogleSignup(
+          selected,
+          true,
+          pendingSignupToken ?? undefined,
+        );
+        if (pendingSignupToken) clearGoogleMobilePendingSignupToken();
         router.replace("/auth/callback/google");
       } catch (err: unknown) {
         const response = err as { response?: { data?: { message?: string | string[] } } };
