@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Loader2, Plus, X, Check, PlusCircle } from "lucide-react";
@@ -47,7 +47,7 @@ const schema = z.object({
   description: z.string().min(1, "Description is required").max(500),
   monthly_price: z.number().min(0, "Price must be at least 0"),
   yearly_price: z.number().min(0, "Price must be at least 0"),
-  features: z.array(z.string().min(1, "Feature cannot be empty")).max(20),
+  features: z.array(z.string()).max(20),
   permissions: z.array(z.string().min(1, "Permission cannot be empty")).max(50),
   is_active: z.boolean(),
   is_popular: z.boolean(),
@@ -99,6 +99,8 @@ export function CreatePlanSheet({ onSuccess }: CreatePlanSheetProps) {
       sort_order: 0,
     },
   });
+  const targetRole = useWatch({ control: form.control, name: "target_role" });
+  const planBenefits = useWatch({ control: form.control, name: "features" });
 
   const handleAddFeature = () => {
     const current = form.getValues("features");
@@ -320,20 +322,26 @@ export function CreatePlanSheet({ onSuccess }: CreatePlanSheetProps) {
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <FormLabel className="text-xs">Features</FormLabel>
+                <div className="space-y-1">
+                  <FormLabel className="text-xs">Plan benefits</FormLabel>
+                  <p className="text-[11px] text-muted-foreground">
+                    Pricing-card copy shown to users.
+                  </p>
+                </div>
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="h-7 text-xs gap-1"
+                  className="h-8 gap-1 text-xs"
                   onClick={handleAddFeature}
+                  disabled={planBenefits.length >= 20}
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  Add
+                  Add benefit
                 </Button>
               </div>
               <div className="space-y-2">
-                {form.watch("features").map((feature, idx) => (
+                {planBenefits.map((feature, idx) => (
                   <div key={idx} className="flex gap-2 items-center">
                     <Check className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                     <Input
@@ -344,7 +352,8 @@ export function CreatePlanSheet({ onSuccess }: CreatePlanSheetProps) {
                         form.setValue("features", current, { shouldValidate: true });
                       }}
                       className="h-8 text-xs flex-1"
-                      placeholder="Feature description"
+                      placeholder="e.g. Priority support"
+                      aria-label={`Plan benefit ${idx + 1}`}
                     />
                     <Button
                       type="button"
@@ -357,10 +366,13 @@ export function CreatePlanSheet({ onSuccess }: CreatePlanSheetProps) {
                     </Button>
                   </div>
                 ))}
-                {form.watch("features").length === 0 && (
+                {planBenefits.length === 0 && (
                   <p className="text-xs text-muted-foreground italic">No features added.</p>
                 )}
               </div>
+              <p className="text-right text-[10px] text-muted-foreground">
+                {planBenefits.length}/20 benefits
+              </p>
               {form.formState.errors.features && (
                 <p className="text-xs text-destructive">
                   {form.formState.errors.features.message}
@@ -459,9 +471,16 @@ export function CreatePlanSheet({ onSuccess }: CreatePlanSheetProps) {
               name="permissions"
               render={({ field }) => (
                 <FormItem className="space-y-1.5">
-                  <FormLabel className="text-xs">Feature Permissions</FormLabel>
+                  <FormLabel className="text-xs">Feature access</FormLabel>
+                  <p className="text-[11px] text-muted-foreground">
+                    Role-specific permissions for gated app/API capabilities.
+                  </p>
                   <FormControl>
-                    <PermissionSelector value={field.value ?? []} onChange={field.onChange} />
+                    <PermissionSelector
+                      value={field.value ?? []}
+                      onChange={field.onChange}
+                      role={targetRole}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
