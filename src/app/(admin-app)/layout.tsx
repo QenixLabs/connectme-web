@@ -191,10 +191,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <SidebarProvider>
-      <Sidebar collapsible="icon">
+      <Sidebar collapsible="icon" className="border-r border-sidebar-border/70 bg-sidebar">
         <SidebarHeader>
-          <div className="flex h-12 items-center gap-2.5 px-2">
-            <div className="relative h-8 w-8 shrink-0">
+          <div className="flex h-14 items-center gap-3 px-2">
+            <div className="relative h-9 w-9 shrink-0 rounded-xl bg-primary/10 p-1.5">
               <Image
                 src={morporfiilLogo}
                 alt="Morporfiil"
@@ -210,7 +210,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <SidebarContent>
           {navigation.map((group) => (
             <SidebarGroup key={group.title}>
-              <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
+              <SidebarGroupLabel className="px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/75">
+                {group.title}
+              </SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   {group.items.filter((item) => canAccessAdminPermission(user, item.permission)).map((item) => (
@@ -219,6 +221,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                         asChild
                         isActive={isActive(pathname, item.href)}
                         tooltip={item.label}
+                        className="h-9 rounded-lg px-3 text-[13px] data-[active=true]:bg-primary/10 data-[active=true]:font-semibold data-[active=true]:text-primary"
                       >
                         <Link href={item.href}>
                           <item.icon strokeWidth={1.5} />
@@ -233,8 +236,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           ))}
         </SidebarContent>
         <SidebarFooter>
-          <div className="flex items-center gap-3 px-2 py-1.5">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
+          <div className="flex items-center gap-3 rounded-xl border border-sidebar-border/70 bg-background/70 px-3 py-2">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground ring-2 ring-primary/10">
               {userInitial}
             </div>
             <div className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
@@ -245,24 +248,24 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </SidebarFooter>
       </Sidebar>
 
-      <SidebarInset>
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60 sm:px-6">
-          <SidebarTrigger />
+      <SidebarInset className="bg-muted/20">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border/70 bg-background/90 px-4 shadow-sm shadow-black/[0.02] backdrop-blur supports-[backdrop-filter]:bg-background/75 sm:px-6">
+          <SidebarTrigger className="rounded-lg border border-border/70 bg-background shadow-sm hover:bg-muted" />
           <div className="flex items-center gap-2.5">
-            <nav className="hidden items-center gap-1.5 text-sm text-muted-foreground sm:flex">
-              <span>Admin</span>
-              <span className="text-border">/</span>
-              <span className="font-medium text-foreground">{pageTitle}</span>
+            <nav className="hidden items-center gap-2 text-xs sm:flex">
+              <span className="font-medium text-muted-foreground">Admin</span>
+              <span className="text-muted-foreground/45">/</span>
+              <span className="font-semibold text-foreground">{pageTitle}</span>
             </nav>
-            <span className="text-sm font-medium text-foreground sm:hidden">{pageTitle}</span>
+            <span className="text-sm font-semibold text-foreground sm:hidden">{pageTitle}</span>
           </div>
 
           <div className="ml-auto flex items-center gap-2">
             <MarketplaceNotificationBell role="admin" />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="flex items-center gap-2 h-8 px-2 -mr-2">
-                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[9px] font-semibold text-primary-foreground">
+                <Button variant="ghost" className="flex h-9 items-center gap-2 rounded-lg px-2">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[9px] font-semibold text-primary-foreground ring-2 ring-primary/10">
                     {userInitial}
                   </div>
                   <span className="text-sm hidden sm:inline">{userDisplayName}</span>
@@ -283,7 +286,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
         </header>
 
-        <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">{pathname === "/admin/dashboard" && <CommunicationFeed />}{children}</main>
+        <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col space-y-6 px-4 py-7 sm:px-6 lg:px-8 lg:py-9">
+          {pathname === "/admin/dashboard" && <CommunicationFeed />}
+          {children}
+        </main>
       </SidebarInset>
 
     </SidebarProvider>

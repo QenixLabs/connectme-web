@@ -739,10 +739,10 @@ export default function ProfileInvitationsPage() {
       </Tabs>
 
       <Sheet open={Boolean(selectedRecord)} onOpenChange={(open) => { if (!open) { setSelectedRecord(null); setDetail(null); } }}>
-        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-xl">
-          {detailLoading ? <div className="p-6 text-muted-foreground">Loading invitation details…</div> : detail ? <>
-            <SheetHeader><SheetTitle>{detail.talent_name}</SheetTitle><SheetDescription>Profile invitation details · {detail.profile_id}</SheetDescription></SheetHeader>
-            <div className="space-y-5 px-4 pb-6">
+        <SheetContent side="right" className="w-full overflow-y-auto p-4 sm:max-w-xl sm:p-5">
+          {detailLoading ? <div className="py-6 text-muted-foreground">Loading invitation details…</div> : detail ? <>
+            <SheetHeader className="border-b border-border/70 p-0 pb-4 pr-8"><SheetTitle>{detail.talent_name}</SheetTitle><SheetDescription>Profile invitation details · {detail.profile_id}</SheetDescription></SheetHeader>
+            <div className="space-y-5 pb-6">
               <div className="flex items-center gap-3"><Avatar className="size-14"><AvatarImage src={selectedRecord?.profile_photo ?? undefined} /><AvatarFallback>{detail.talent_name.slice(0, 1).toUpperCase()}</AvatarFallback></Avatar><div><p className="font-medium">{detail.profession || "Profession not set"}</p><p className="text-sm text-muted-foreground">{detail.email || "No invitation email"} · {detail.phone || "No phone"}</p></div></div>
               <section className="overflow-hidden rounded-lg border"><div className="border-b px-3 py-2"><h3 className="font-semibold">Profile preview</h3><p className="text-xs text-muted-foreground">{detail.claim_status === "claimed" ? "Current public profile" : "Draft rendered with the public profile component"}</p></div><div className="max-h-[70vh] overflow-y-auto"><InvitationProfilePreview detail={detail} /></div></section>
               <div className="grid grid-cols-2 gap-3 text-sm">
@@ -761,7 +761,7 @@ export default function ProfileInvitationsPage() {
               <section><h3 className="mb-2 font-semibold">Internal admin notes</h3><div className="space-y-2">{detail.admin_notes.map((entry, index) => <div key={`${entry.created_at}-${index}`} className="rounded border p-3 text-sm"><p>{entry.content}</p><p className="mt-1 text-xs text-muted-foreground">{entry.admin_id} · {dateLabel(entry.created_at)}</p></div>)}</div><textarea className="mt-3 min-h-20 w-full rounded-md border bg-background p-2 text-sm" placeholder="Add an internal note…" value={note} onChange={(event) => setNote(event.target.value)} /><Button size="sm" className="mt-2" onClick={() => void submitNote()} disabled={!note.trim()}>Add note</Button></section>
               <div className="flex flex-wrap gap-2">{detail.claim_status === "claimed" && detail.claimed_username && <Link href={`/talent/${encodeURIComponent(detail.claimed_username)}`} target="_blank" rel="noopener noreferrer"><Button variant="outline" size="sm">View public profile</Button></Link>}{["unclaimed", "revoked", "expired"].includes(detail.claim_status) && <Link href={`/admin/profile-extraction?id=${encodeURIComponent(detail._id)}`} target="_blank" rel="noopener noreferrer"><Button variant="outline" size="sm">Open in editor and preview</Button></Link>}{detail.claim_status !== "claimed" && !["claim_initiated"].includes(detail.claim_status) && <Link href={`/admin/profile-extraction?id=${encodeURIComponent(detail._id)}`}><Button variant="outline" size="sm">Edit profile</Button></Link>}</div>
             </div>
-          </> : <div className="p-6 text-muted-foreground">Select a profile to inspect its invitation.</div>}
+          </> : <div className="py-6 text-muted-foreground">Select a profile to inspect its invitation.</div>}
         </SheetContent>
       </Sheet>
 

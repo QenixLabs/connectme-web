@@ -111,14 +111,13 @@ export function ProfilePage() {
         return;
       }
       uploadPhoto.mutate(file, {
-        onSuccess: (data) => {
-          handleFieldUpdate("profile_photo", data.relativePath);
+        onSuccess: () => {
           toast.success("Photo uploaded");
         },
         onError: () => toast.error("Upload failed"),
       });
     },
-    [uploadPhoto, handleFieldUpdate],
+    [uploadPhoto],
   );
 
   const handleBannerSelect = useCallback(
@@ -128,14 +127,13 @@ export function ProfilePage() {
         return;
       }
       uploadBanner.mutate(file, {
-        onSuccess: (data) => {
-          handleFieldUpdate("hero_background", data.relativePath);
+        onSuccess: () => {
           toast.success("Banner uploaded");
         },
         onError: () => toast.error("Banner upload failed"),
       });
     },
-    [uploadBanner, handleFieldUpdate],
+    [uploadBanner],
   );
 
   if (profileQuery.isLoading) return <ProfileSkeleton />;

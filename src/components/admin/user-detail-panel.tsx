@@ -359,8 +359,8 @@ export function UserDetailPanel({
 
   return (
     <Sheet open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
-      <SheetContent className="w-full overflow-y-auto sm:max-w-2xl">
-        <SheetHeader>
+      <SheetContent className="w-full overflow-y-auto p-4 sm:max-w-2xl sm:p-5">
+        <SheetHeader className="border-b border-border/70 p-0 pb-4 pr-8">
           <SheetTitle className="text-base">User Details</SheetTitle>
         </SheetHeader>
 
@@ -371,14 +371,14 @@ export function UserDetailPanel({
         )}
 
         {error && (
-          <Alert variant="destructive" className="mt-4">
+          <Alert variant="destructive">
             <AlertCircle className="h-4 w-4" />
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
 
         {!loading && detail && detail.user._id === userId && (
-          <div className="mt-4 space-y-4">
+          <div className="space-y-4">
             <div className="flex items-start gap-3">
               <Avatar size="lg" className="size-12">
                 {detail.user.profile_photo && (

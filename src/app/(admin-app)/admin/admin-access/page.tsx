@@ -126,12 +126,12 @@ export default function AdminAccessPage() {
       </CardContent></Card>
     </div>
     <Sheet open={!!auditAccount} onOpenChange={(open) => { if (!open) setAuditAccount(null); }}>
-      <SheetContent>
-        <SheetHeader>
+      <SheetContent className="p-4 sm:p-5">
+        <SheetHeader className="p-0 pb-2">
           <SheetTitle>Latest audit logs</SheetTitle>
           <SheetDescription>{auditAccount ? `Recent activity by ${accountName(auditAccount)}.` : ""}</SheetDescription>
         </SheetHeader>
-        <div className="space-y-3 overflow-y-auto px-4 pb-6">
+        <div className="space-y-3 overflow-y-auto pb-6">
           {auditBusy ? <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading audit logs…</div> : auditLogs.length === 0 ? <p className="py-6 text-sm text-muted-foreground">No audit logs found for this admin.</p> : auditLogs.map((log) => <div key={log._id} className="rounded-lg border p-3"><p className="text-sm font-medium">{log.action.replace(/[._]/g, " ")}</p><p className="mt-1 text-xs text-muted-foreground">{log.target_type} · {format(new Date(log.created_at), "PP p")}</p></div>)}
         </div>
       </SheetContent>

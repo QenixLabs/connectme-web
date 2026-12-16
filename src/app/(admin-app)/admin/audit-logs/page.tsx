@@ -239,15 +239,15 @@ function AuditLogDetailSheet({
 
   return (
     <Sheet open={!!log} onOpenChange={(v) => !v && onClose()}>
-      <SheetContent className="w-full sm:max-w-lg overflow-y-auto">
-        <SheetHeader>
+      <SheetContent className="w-full overflow-y-auto p-4 sm:max-w-lg sm:p-5">
+        <SheetHeader className="border-b border-border/70 p-0 pb-4 pr-8">
           <SheetTitle className="text-base flex items-center gap-2">
             <ScrollText className="w-4 h-4 text-muted-foreground" />
             Audit Log Detail
           </SheetTitle>
         </SheetHeader>
 
-        <div className="mt-6 space-y-5">
+        <div className="space-y-5">
           <div className="flex items-center justify-between">
             <Badge
               variant="outline"

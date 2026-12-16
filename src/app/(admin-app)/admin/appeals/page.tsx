@@ -307,8 +307,8 @@ export default function AdminAppealsPage() {
         open={!!selectedAppeal}
         onOpenChange={(v) => !v && setSelectedAppeal(null)}
       >
-        <SheetContent className="w-full sm:max-w-xl overflow-y-auto">
-          <SheetHeader>
+        <SheetContent className="w-full overflow-y-auto p-4 sm:max-w-xl sm:p-5">
+          <SheetHeader className="border-b border-border/70 p-0 pb-4 pr-8">
             <SheetTitle className="text-base flex items-center gap-2">
               <MessageSquareWarning className="w-4 h-4 text-muted-foreground" />
               Appeal Details
@@ -316,7 +316,7 @@ export default function AdminAppealsPage() {
           </SheetHeader>
 
           {selectedAppeal && (
-            <div className="mt-6 space-y-5">
+            <div className="space-y-5">
               <div className="flex items-center gap-2">
                 <Badge
                   variant="outline"

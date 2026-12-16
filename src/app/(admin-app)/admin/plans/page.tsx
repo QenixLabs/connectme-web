@@ -193,8 +193,8 @@ function PlanEditSheet({
           Edit
         </Button>
       </SheetTrigger>
-      <SheetContent className="w-full sm:max-w-md overflow-y-auto">
-        <SheetHeader>
+      <SheetContent className="w-full overflow-y-auto p-4 sm:max-w-md sm:p-5">
+        <SheetHeader className="border-b border-border/70 p-0 pb-4 pr-8">
           <SheetTitle className="font-[family-name:var(--font-playfair)]">
             Edit {plan.display_name}
           </SheetTitle>
@@ -202,7 +202,7 @@ function PlanEditSheet({
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit(onSubmit)}
-            className="mt-6 space-y-5"
+            className="space-y-5"
           >
             {priceChanged && (
               <div className="rounded-md bg-amber-50 border border-amber-200 p-3 flex gap-2 items-start">

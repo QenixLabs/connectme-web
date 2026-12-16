@@ -108,14 +108,14 @@ export function EditFamilyBenefitsSheet({ plan, onSuccess }: EditFamilyBenefitsS
           Family Benefits
         </Button>
       </SheetTrigger>
-      <SheetContent className="w-full sm:max-w-md overflow-y-auto">
-        <SheetHeader>
+      <SheetContent className="w-full overflow-y-auto p-4 sm:max-w-md sm:p-5">
+        <SheetHeader className="border-b border-border/70 p-0 pb-4 pr-8">
           <SheetTitle className="font-[family-name:var(--font-playfair)]">
             Edit {plan.display_name} family benefits
           </SheetTitle>
         </SheetHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="mt-6 space-y-5">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <FormLabel className="text-xs">Features</FormLabel>

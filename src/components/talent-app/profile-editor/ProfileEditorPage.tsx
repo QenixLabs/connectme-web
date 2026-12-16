@@ -93,13 +93,6 @@ export function ProfileEditorPage() {
     [updateProfile],
   );
 
-  const handleUpdateField = useCallback(
-    (field: keyof Profile, value: unknown) => {
-      handleUpdateProfilePatch({ [field]: value } as Partial<Profile>);
-    },
-    [handleUpdateProfilePatch],
-  );
-
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -116,15 +109,14 @@ export function ProfileEditorPage() {
   const handleCropped = useCallback(
     (file: File) => {
       uploadPhoto.mutate(file, {
-        onSuccess: (data) => {
-          handleUpdateField("profilePhoto", data.relativePath);
+        onSuccess: () => {
           toast.success("Photo uploaded");
         },
         onError: () => toast.error("Upload failed"),
       });
       setCropImageSrc(null);
     },
-    [uploadPhoto, handleUpdateField],
+    [uploadPhoto],
   );
 
   const handleCropModalChange = useCallback(
@@ -154,15 +146,14 @@ export function ProfileEditorPage() {
   const handleBannerCropped = useCallback(
     (file: File) => {
       uploadBanner.mutate(file, {
-        onSuccess: (data) => {
-          handleUpdateField("heroBackground", data.relativePath);
+        onSuccess: () => {
           toast.success("Banner uploaded");
         },
         onError: () => toast.error("Banner upload failed"),
       });
       setBannerCropSrc(null);
     },
-    [uploadBanner, handleUpdateField],
+    [uploadBanner],
   );
 
   const handleBannerCropChange = useCallback(

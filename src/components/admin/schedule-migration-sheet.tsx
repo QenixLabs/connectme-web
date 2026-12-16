@@ -106,13 +106,13 @@ export function ScheduleMigrationSheet({ plan, plans, onSuccess }: ScheduleMigra
           Migrate
         </Button>
       </SheetTrigger>
-      <SheetContent className="w-full sm:max-w-md overflow-y-auto">
-        <SheetHeader>
+      <SheetContent className="w-full overflow-y-auto p-4 sm:max-w-md sm:p-5">
+        <SheetHeader className="border-b border-border/70 p-0 pb-4 pr-8">
           <SheetTitle className="font-[family-name:var(--font-playfair)]">
             Migrate subscribers from {plan.display_name}
           </SheetTitle>
         </SheetHeader>
-        <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div className="space-y-1.5">
             <Label className="text-xs">Subscription</Label>
             {isLoading ? (

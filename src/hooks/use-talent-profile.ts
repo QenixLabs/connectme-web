@@ -55,14 +55,28 @@ export function useUpdateMyProfile() {
 }
 
 export function useUploadTalentPhoto() {
+  const qc = useQueryClient();
   return useMutation({
     mutationFn: (file: File) => talentApi.uploadProfilePhoto(file),
+    onSuccess: async () => {
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: talentProfileKeys.myProfile() }),
+        qc.invalidateQueries({ queryKey: talentProfileKeys.completeness() }),
+      ]);
+    },
   });
 }
 
 export function useUploadTalentBanner() {
+  const qc = useQueryClient();
   return useMutation({
     mutationFn: (file: File) => talentApi.uploadBanner(file),
+    onSuccess: async () => {
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: talentProfileKeys.myProfile() }),
+        qc.invalidateQueries({ queryKey: talentProfileKeys.completeness() }),
+      ]);
+    },
   });
 }
 
