@@ -23,34 +23,56 @@ export function CropImageModal({ open, onOpenChange, imageSrc, onCropped, aspect
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<{
-    x: number;
-    y: number;
-    width: number;
-    height: number;
+    imageSrc: string;
+    area: { x: number; y: number; width: number; height: number };
   } | null>(null);
   const [isCropping, setIsCropping] = useState(false);
-  const [imageReady, setImageReady] = useState(false);
-  const [cropError, setCropError] = useState("");
+  const [imageLoad, setImageLoad] = useState<{
+    imageSrc: string;
+    status: "ready" | "error";
+  } | null>(null);
+  const [cropperReadySrc, setCropperReadySrc] = useState<string | null>(null);
+  const [cropErrorState, setCropErrorState] = useState<{
+    imageSrc: string;
+    message: string;
+  } | null>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
   const previewCanvasRef = useRef<HTMLCanvasElement>(null);
 
+  const imageReady = imageLoad?.imageSrc === imageSrc && imageLoad.status === "ready";
+  const imageLoadError = imageLoad?.imageSrc === imageSrc && imageLoad.status === "error";
+  const cropperReady = cropperReadySrc === imageSrc;
+  const cropError =
+    cropErrorState?.imageSrc === imageSrc ? cropErrorState.message : "";
+  const currentCropArea =
+    croppedAreaPixels?.imageSrc === imageSrc ? croppedAreaPixels.area : null;
+
   useEffect(() => {
+    let cancelled = false;
     const img = new Image();
-    img.src = imageSrc;
     img.onload = () => {
+      if (cancelled) return;
       imageRef.current = img;
-      setImageReady(true);
+      setImageLoad({ imageSrc, status: "ready" });
     };
-    return () => {
+    img.onerror = () => {
+      if (cancelled) return;
       imageRef.current = null;
-      setImageReady(false);
+      setImageLoad({ imageSrc, status: "error" });
+    };
+    img.src = imageSrc;
+    return () => {
+      cancelled = true;
+      img.onload = null;
+      img.onerror = null;
+      imageRef.current = null;
     };
   }, [imageSrc]);
 
   const drawPreview = useCallback(() => {
     const canvas = previewCanvasRef.current;
     const img = imageRef.current;
-    const area = croppedAreaPixels;
+    const area = currentCropArea;
     if (!canvas || !img || !area) return;
     const dpr = window.devicePixelRatio || 1;
     const displaySize = 64;
@@ -59,33 +81,40 @@ export function CropImageModal({ open, onOpenChange, imageSrc, onCropped, aspect
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.drawImage(img, area.x, area.y, area.width, area.height, 0, 0, canvas.width, canvas.height);
-  }, [croppedAreaPixels]);
+  }, [currentCropArea]);
 
   useEffect(() => {
     if (preview && imageReady) drawPreview();
   }, [preview, imageReady, drawPreview]);
 
+  const onMediaLoaded = useCallback(() => {
+    setCropperReadySrc(imageSrc);
+  }, [imageSrc]);
+
   const onCropComplete = useCallback(
-    (_croppedArea: unknown, croppedAreaPixels: { x: number; y: number; width: number; height: number }) => {
-      setCroppedAreaPixels(croppedAreaPixels);
+    (_croppedArea: unknown, area: { x: number; y: number; width: number; height: number }) => {
+      setCroppedAreaPixels({ imageSrc, area });
     },
-    [],
+    [imageSrc],
   );
 
   const handleCrop = useCallback(async () => {
-    if (!croppedAreaPixels) return;
+    if (!currentCropArea || !cropperReady) return;
     setIsCropping(true);
-    setCropError("");
+    setCropErrorState(null);
     try {
-      const croppedFile = await getCroppedImg(imageSrc, croppedAreaPixels);
+      const croppedFile = await getCroppedImg(imageSrc, currentCropArea);
       onCropped(croppedFile);
       onOpenChange(false);
     } catch {
-      setCropError("Could not crop the image. Please try again.");
+      setCropErrorState({
+        imageSrc,
+        message: "Could not crop the image. Please try again.",
+      });
     } finally {
       setIsCropping(false);
     }
-  }, [croppedAreaPixels, imageSrc, onCropped, onOpenChange]);
+  }, [currentCropArea, cropperReady, imageSrc, onCropped, onOpenChange]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -96,15 +125,28 @@ export function CropImageModal({ open, onOpenChange, imageSrc, onCropped, aspect
         </DialogHeader>
 
         <div className="relative h-72 w-full overflow-hidden rounded-lg bg-muted">
-          <Cropper
-            image={imageSrc}
-            crop={crop}
-            zoom={zoom}
-            aspect={aspect}
-            onCropChange={setCrop}
-            onZoomChange={setZoom}
-            onCropComplete={onCropComplete}
-          />
+          {imageReady ? (
+            <Cropper
+              image={imageSrc}
+              crop={crop}
+              zoom={zoom}
+              aspect={aspect}
+              onCropChange={setCrop}
+              onZoomChange={setZoom}
+              onCropComplete={onCropComplete}
+              onMediaLoaded={onMediaLoaded}
+            />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center">
+              {imageLoadError ? (
+                <p role="alert" className="px-4 text-center text-sm text-destructive">
+                  Could not load this image. Please try a different file.
+                </p>
+              ) : (
+                <Loader2 className="size-6 animate-spin text-muted-foreground" aria-label="Loading image" />
+              )}
+            </div>
+          )}
         </div>
 
         <div className="space-y-2">
@@ -120,7 +162,9 @@ export function CropImageModal({ open, onOpenChange, imageSrc, onCropped, aspect
           />
         </div>
 
-        {cropError && <p role="alert" className="text-sm text-destructive">{cropError}</p>}
+        {cropError && imageReady && (
+          <p role="alert" className="text-sm text-destructive">{cropError}</p>
+        )}
 
         {preview && (
           <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/40 p-3">
@@ -138,7 +182,11 @@ export function CropImageModal({ open, onOpenChange, imageSrc, onCropped, aspect
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isCropping}>
             Cancel
           </Button>
-          <Button onClick={handleCrop} disabled={isCropping || !croppedAreaPixels}>
+          <Button
+            type="button"
+            onClick={handleCrop}
+            disabled={isCropping || !cropperReady || !currentCropArea}
+          >
             {isCropping ? <Loader2 className="size-4 animate-spin" /> : null}
             {isCropping ? "Cropping..." : "Crop & Use"}
           </Button>
