@@ -19,11 +19,16 @@ vi.mock("@capacitor/browser", () => ({
   Browser: { open: mocks.openBrowser },
 }));
 
-import { openGoogleAuthInSystemBrowser } from "@/lib/mobile-google-auth";
+import {
+  getGoogleMobilePendingSignupToken,
+  openGoogleAuthInSystemBrowser,
+  setGoogleMobilePendingSignupToken,
+} from "@/lib/mobile-google-auth";
 
 describe("mobile Google authentication", () => {
   afterEach(() => {
     window.sessionStorage.clear();
+    window.localStorage.clear();
     mocks.isNative = true;
     mocks.platform = "android";
     vi.unstubAllGlobals();
@@ -76,7 +81,7 @@ describe("mobile Google authentication", () => {
         digest: vi.fn().mockResolvedValue(new Uint8Array(32).fill(9).buffer),
       },
     });
-    window.sessionStorage.setItem("google-mobile-pending-signup", "old-token");
+    window.localStorage.setItem("google-mobile-pending-signup", "old-token");
     mocks.openBrowser.mockRejectedValue(new Error("browser unavailable"));
 
     await expect(
@@ -86,7 +91,29 @@ describe("mobile Google authentication", () => {
       window.sessionStorage.getItem("google-mobile-code-verifier"),
     ).toBeNull();
     expect(
-      window.sessionStorage.getItem("google-mobile-pending-signup"),
+      window.localStorage.getItem("google-mobile-pending-signup"),
     ).toBeNull();
+  });
+
+  it("persists the pending signup token across WebView session restarts", () => {
+    const token = "a".repeat(64);
+    setGoogleMobilePendingSignupToken(token);
+
+    window.sessionStorage.clear();
+
+    expect(getGoogleMobilePendingSignupToken()).toBe(token);
+  });
+
+  it("discards pending signup tokens after the backend session lifetime", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-16T12:00:00Z"));
+    setGoogleMobilePendingSignupToken("a".repeat(64));
+    vi.setSystemTime(new Date("2026-12-16T12:10:01Z"));
+
+    expect(getGoogleMobilePendingSignupToken()).toBeNull();
+    expect(
+      window.localStorage.getItem("google-mobile-pending-signup"),
+    ).toBeNull();
+    vi.useRealTimers();
   });
 });

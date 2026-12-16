@@ -12,6 +12,7 @@ import {
   UsersRound,
 } from "lucide-react";
 import { useState } from "react";
+import { Capacitor } from "@capacitor/core";
 import logoImage from "@/assets/morporfiil-logo-orange.png";
 import { authApi } from "@/lib/api";
 import { authStore } from "@/stores/auth-store";
@@ -144,8 +145,15 @@ export function RoleScreen({
       setSubmitting(true);
       setError(null);
       try {
-        authStore.getState().setAccessToken(null);
         const pendingSignupToken = getGoogleMobilePendingSignupToken();
+        if (Capacitor.isNativePlatform() && !pendingSignupToken) {
+          setError(
+            "Your Google signup session expired. Please start Google sign-in again.",
+          );
+          return;
+        }
+
+        authStore.getState().setAccessToken(null);
         await authApi.completeGoogleSignup(
           selected,
           true,
@@ -156,6 +164,9 @@ export function RoleScreen({
       } catch (err: unknown) {
         const response = err as { response?: { data?: { message?: string | string[] } } };
         const message = response.response?.data?.message;
+        if (message === "GOOGLE_SIGNUP_SESSION_EXPIRED") {
+          clearGoogleMobilePendingSignupToken();
+        }
         setError(
           message === "GOOGLE_SIGNUP_SESSION_EXPIRED"
             ? "Your Google signup session expired. Please start Google sign-in again."

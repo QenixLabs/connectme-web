@@ -1,8 +1,33 @@
 // @vitest-environment jsdom
 
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { RoleScreen } from "@/components/onboarding/onboarding-flow";
+
+const mocks = vi.hoisted(() => ({
+  isNative: true,
+  completeGoogleSignup: vi.fn(),
+  getPendingSignupToken: vi.fn(() => null),
+  clearPendingSignupToken: vi.fn(),
+  setAccessToken: vi.fn(),
+}));
+
+vi.mock("@capacitor/core", () => ({
+  Capacitor: { isNativePlatform: () => mocks.isNative },
+}));
+
+vi.mock("@/lib/api", () => ({
+  authApi: { completeGoogleSignup: mocks.completeGoogleSignup },
+}));
+
+vi.mock("@/lib/mobile-google-auth", () => ({
+  clearGoogleMobilePendingSignupToken: mocks.clearPendingSignupToken,
+  getGoogleMobilePendingSignupToken: mocks.getPendingSignupToken,
+}));
+
+vi.mock("@/stores/auth-store", () => ({
+  authStore: { getState: () => ({ setAccessToken: mocks.setAccessToken }) },
+}));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
@@ -13,7 +38,11 @@ vi.mock("next/image", () => ({
 }));
 
 describe("RoleScreen Google signup", () => {
-  afterEach(() => cleanup());
+  afterEach(() => {
+    cleanup();
+    mocks.isNative = true;
+    vi.clearAllMocks();
+  });
 
   it("shows the callback role without asking the user to choose it again", () => {
     const { container, getByText, queryByText } = render(
@@ -44,5 +73,21 @@ describe("RoleScreen Google signup", () => {
     const { container } = render(<RoleScreen googleSignup />);
 
     expect(container.querySelectorAll("button.role-card")).toHaveLength(3);
+  });
+
+  it("asks native users to restart when the pending Google session is missing", async () => {
+    const { getByRole, getByText } = render(
+      <RoleScreen googleSignup initialRole="talent" />,
+    );
+
+    fireEvent.click(getByRole("checkbox"));
+    fireEvent.click(getByText("Continue as Talent"));
+
+    await waitFor(() => {
+      expect(getByRole("alert").textContent).toContain(
+        "Please start Google sign-in again.",
+      );
+    });
+    expect(mocks.completeGoogleSignup).not.toHaveBeenCalled();
   });
 });

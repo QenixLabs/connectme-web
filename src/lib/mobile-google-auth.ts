@@ -5,6 +5,7 @@ import { Capacitor } from "@capacitor/core";
 
 const CODE_VERIFIER_KEY = "google-mobile-code-verifier";
 const PENDING_SIGNUP_TOKEN_KEY = "google-mobile-pending-signup";
+const PENDING_SIGNUP_TTL_MS = 10 * 60 * 1000;
 
 export type MobileGoogleExchangeResult =
   | {
@@ -51,7 +52,7 @@ export async function openGoogleAuthInSystemBrowser(
   authUrl.searchParams.set("client", "android");
   authUrl.searchParams.set("code_challenge", challenge);
   window.sessionStorage.setItem(CODE_VERIFIER_KEY, verifier);
-  window.sessionStorage.removeItem(PENDING_SIGNUP_TOKEN_KEY);
+  clearGoogleMobilePendingSignupToken();
 
   try {
     await Browser.open({ url: authUrl.href, toolbarColor: "#1A5BDB" });
@@ -69,13 +70,49 @@ export function takeGoogleMobileCodeVerifier(): string | null {
 }
 
 export function setGoogleMobilePendingSignupToken(token: string): void {
-  window.sessionStorage.setItem(PENDING_SIGNUP_TOKEN_KEY, token);
+  window.localStorage.setItem(
+    PENDING_SIGNUP_TOKEN_KEY,
+    JSON.stringify({ token, savedAt: Date.now() }),
+  );
 }
 
 export function getGoogleMobilePendingSignupToken(): string | null {
-  return window.sessionStorage.getItem(PENDING_SIGNUP_TOKEN_KEY);
+  const stored = window.localStorage.getItem(PENDING_SIGNUP_TOKEN_KEY);
+  if (stored) {
+    try {
+      const value: unknown = JSON.parse(stored);
+      if (
+        typeof value === "object" &&
+        value !== null &&
+        "token" in value &&
+        typeof value.token === "string" &&
+        /^[a-f0-9]{64}$/.test(value.token) &&
+        "savedAt" in value &&
+        typeof value.savedAt === "number" &&
+        Date.now() >= value.savedAt &&
+        Date.now() - value.savedAt < PENDING_SIGNUP_TTL_MS
+      ) {
+        return value.token;
+      }
+    } catch {
+      // Remove malformed or expired data below.
+    }
+
+    window.localStorage.removeItem(PENDING_SIGNUP_TOKEN_KEY);
+  }
+
+  // Migrate a token written by an older app version before expiring it.
+  const legacyToken = window.sessionStorage.getItem(PENDING_SIGNUP_TOKEN_KEY);
+  if (legacyToken) {
+    window.sessionStorage.removeItem(PENDING_SIGNUP_TOKEN_KEY);
+    setGoogleMobilePendingSignupToken(legacyToken);
+    return legacyToken;
+  }
+
+  return null;
 }
 
 export function clearGoogleMobilePendingSignupToken(): void {
+  window.localStorage.removeItem(PENDING_SIGNUP_TOKEN_KEY);
   window.sessionStorage.removeItem(PENDING_SIGNUP_TOKEN_KEY);
 }
