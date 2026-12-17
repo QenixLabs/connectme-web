@@ -2,12 +2,14 @@
 
 import { useState, useCallback, useRef, useEffect } from "react";
 import { useFormContext } from "react-hook-form";
+import { toast } from "sonner";
 import { Camera, Link2, Building2, Globe, Users, Loader2, Check, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { cn } from "@/lib/utils";
 import { authApi } from "@/lib/api";
 import { ProfessionGrid } from "@/components/auth/profession-grid";
 import { CropImageModal } from "@/components/ui/crop-image-modal";
+import { createCropImageSource } from "@/lib/crop-image-source";
 import { Input } from "@/components/ui/input";
 import {
   FormField,
@@ -74,9 +76,10 @@ function ProfilePhotoUpload({
   const [cropImageSrc, setCropImageSrc] = useState<string | null>(null);
 
   const handleSelect = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
+    async (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
       if (!file) return;
+      if (inputRef.current) inputRef.current.value = "";
 
       setError(null);
 
@@ -90,10 +93,14 @@ function ProfilePhotoUpload({
         return;
       }
 
-      const url = URL.createObjectURL(file);
-      setCropImageSrc(url);
-      setCropModalOpen(true);
-      if (inputRef.current) inputRef.current.value = "";
+      try {
+        const url = await createCropImageSource(file);
+        setCropImageSrc(url);
+        setCropModalOpen(true);
+      } catch {
+        setError("Could not read this image. Please try selecting it again.");
+        toast.error("Could not read this image. Please try selecting it again.");
+      }
     },
     [],
   );

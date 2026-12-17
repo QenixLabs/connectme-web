@@ -66,6 +66,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { TagInput } from "@/components/ui/tag-input";
 import { CropImageModal } from "@/components/ui/crop-image-modal";
+import { createCropImageSource } from "@/lib/crop-image-source";
 import {
   Dialog,
   DialogContent,
@@ -458,6 +459,7 @@ function ServiceEditorForm({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cropQueueRef = useRef<PendingImageCrop[]>([]);
   const cropImageSrcRef = useRef<string | null>(null);
+  const cropSourceLoadingRef = useRef(false);
 
   useEffect(
     () => () => {
@@ -778,7 +780,7 @@ function ServiceEditorForm({
   }
 
   function showNextCrop() {
-    if (cropImageSrcRef.current) return;
+    if (cropImageSrcRef.current || cropSourceLoadingRef.current) return;
 
     const next = cropQueueRef.current[0];
     if (!next) {
@@ -787,11 +789,30 @@ function ServiceEditorForm({
       return;
     }
 
-    if (cropImageSrcRef.current) URL.revokeObjectURL(cropImageSrcRef.current);
-    const imageSrc = URL.createObjectURL(next.file);
-    cropImageSrcRef.current = imageSrc;
-    setCropImageSrc(imageSrc);
-    setCropModalOpen(true);
+    cropSourceLoadingRef.current = true;
+    void createCropImageSource(next.file)
+      .then((imageSrc) => {
+        cropSourceLoadingRef.current = false;
+        cropImageSrcRef.current = imageSrc;
+        setCropImageSrc(imageSrc);
+        setCropModalOpen(true);
+      })
+      .catch(() => {
+        cropSourceLoadingRef.current = false;
+        cropQueueRef.current.shift();
+        inFlightUploadsRef.current = Math.max(0, inFlightUploadsRef.current - 1);
+        setUploads((current) =>
+          current.map((item) =>
+            item.id === next.task.id
+              ? {
+                  ...item,
+                  error: "Could not read the selected image. Please try selecting it again.",
+                }
+              : item,
+          ),
+        );
+        showNextCrop();
+      });
   }
 
   async function uploadCroppedImage(file: File, task: UploadTask) {

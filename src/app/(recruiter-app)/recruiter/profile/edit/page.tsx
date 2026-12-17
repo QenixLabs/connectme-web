@@ -65,6 +65,7 @@ import {
 } from "@/components/ui/sheet";
 import { TagInput } from "@/components/ui/tag-input";
 import { CropImageModal } from "@/components/ui/crop-image-modal";
+import { createCropImageSource } from "@/lib/crop-image-source";
 import {
   Dialog,
   DialogContent,
@@ -80,14 +81,15 @@ const RATIO_TOLERANCE = 0.02;
 
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
-function getImageDimensions(file: File): Promise<{ width: number; height: number }> {
+async function getImageDimensions(
+  file: File,
+): Promise<{ width: number; height: number }> {
+  const url = await createCropImageSource(file);
   return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
-      const dims = { width: img.naturalWidth, height: img.naturalHeight };
       URL.revokeObjectURL(url);
-      resolve(dims);
+      resolve({ width: img.naturalWidth, height: img.naturalHeight });
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
@@ -960,16 +962,22 @@ export default function RecruiterProfileEditPage() {
     [uploadBanner, set],
   );
 
-  const openLogoCrop = useCallback((file: File) => {
-    const url = URL.createObjectURL(file);
-    setLogoCropSrc(url);
-    setLogoCropOpen(true);
+  const openLogoCrop = useCallback(async (file: File) => {
+    try {
+      setLogoCropSrc(await createCropImageSource(file));
+      setLogoCropOpen(true);
+    } catch {
+      toast.error("Could not read the selected image. Please try selecting it again.");
+    }
   }, []);
 
-  const openBannerCrop = useCallback((file: File) => {
-    const url = URL.createObjectURL(file);
-    setBannerCropSrc(url);
-    setBannerCropOpen(true);
+  const openBannerCrop = useCallback(async (file: File) => {
+    try {
+      setBannerCropSrc(await createCropImageSource(file));
+      setBannerCropOpen(true);
+    } catch {
+      toast.error("Could not read the selected image. Please try selecting it again.");
+    }
   }, []);
 
   const handlePhotoUpload = useCallback(

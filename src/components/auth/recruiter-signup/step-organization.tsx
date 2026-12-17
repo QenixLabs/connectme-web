@@ -2,10 +2,9 @@
 import { MorporfiilLogo } from "@/components/MorporfiilLogo";
 import Link from "next/link";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { toast } from "sonner";
-import { Capacitor } from "@capacitor/core";
 import {
   Building2,
   Layers,
@@ -28,6 +27,7 @@ import {
 import { CropImageModal } from "@/components/ui/crop-image-modal";
 import { Field, inputClass } from "./field";
 import { cn } from "@/lib/utils";
+import { createCropImageSource } from "@/lib/crop-image-source";
 
 export type OrgValues = {
   name: string;
@@ -219,21 +219,11 @@ export function StepOrganization({
   const [cropImageSrc, setCropImageSrc] = useState<string | null>(null);
   const [cropModalOpen, setCropModalOpen] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<keyof OrgValues, string>>>({});
-  const logoReaderRef = useRef<FileReader | null>(null);
 
   useEffect(() => {
     if (!cropImageSrc?.startsWith("blob:")) return;
     return () => URL.revokeObjectURL(cropImageSrc);
   }, [cropImageSrc]);
-
-  useEffect(
-    () => () => {
-      const reader = logoReaderRef.current;
-      logoReaderRef.current = null;
-      reader?.abort();
-    },
-    [],
-  );
 
   useEffect(() => {
     if (!logoFile) return;
@@ -246,10 +236,8 @@ export function StepOrganization({
     };
   }, [logoFile]);
 
-  const handleLogoSelection = (file: File | undefined) => {
+  const handleLogoSelection = async (file: File | undefined) => {
     if (!file) return;
-    logoReaderRef.current?.abort();
-    logoReaderRef.current = null;
     setLogoError(null);
     if (!["image/jpeg", "image/png", "image/svg+xml"].includes(file.type)) {
       setLogoError("Use a PNG, JPG or SVG image.");
@@ -262,35 +250,13 @@ export function StepOrganization({
       return;
     }
 
-    if (!Capacitor.isNativePlatform()) {
-      setCropImageSrc(URL.createObjectURL(file));
+    try {
+      setCropImageSrc(await createCropImageSource(file));
       setCropModalOpen(true);
-      return;
-    }
-
-    const reader = new FileReader();
-    logoReaderRef.current = reader;
-    reader.onload = () => {
-      if (logoReaderRef.current !== reader) return;
-      logoReaderRef.current = null;
-      if (typeof reader.result !== "string") {
-        setLogoError("Could not read this image. Please try a different file.");
-        toast.error("Could not read this image. Please try a different file.");
-        return;
-      }
-      setCropImageSrc(reader.result);
-      setCropModalOpen(true);
-    };
-    reader.onerror = () => {
-      if (logoReaderRef.current !== reader) return;
-      logoReaderRef.current = null;
+    } catch {
       setLogoError("Could not read this image. Please try a different file.");
       toast.error("Could not read this image. Please try a different file.");
-    };
-    reader.onabort = () => {
-      if (logoReaderRef.current === reader) logoReaderRef.current = null;
-    };
-    reader.readAsDataURL(file);
+    }
   };
 
   const set = <K extends keyof OrgValues>(key: K, value: OrgValues[K]) => {

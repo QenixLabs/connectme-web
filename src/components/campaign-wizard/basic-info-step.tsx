@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useFormContext } from "react-hook-form";
+import { toast } from "sonner";
 import {
   FormField,
   FormItem,
@@ -27,6 +28,7 @@ import { TagInput } from "@/components/ui/tag-input";
 import { CropImageModal } from "@/components/ui/crop-image-modal";
 import { Upload, X, Calendar } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { createCropImageSource } from "@/lib/crop-image-source";
 
 function FieldLabel({
   children,
@@ -152,13 +154,34 @@ export function BasicInfoStep({
   const [cropImageSrc, setCropImageSrc] = useState<string | null>(null);
   const [cropModalOpen, setCropModalOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [mediaPreview, setMediaPreview] = useState<{
+    file: File;
+    src: string;
+  } | null>(null);
 
   const cityOptions = selectedState ? getCitiesForState(selectedState) : [];
 
-  const openCropModal = (file: File) => {
-    const url = URL.createObjectURL(file);
-    setCropImageSrc(url);
-    setCropModalOpen(true);
+  useEffect(() => {
+    if (!mediaFile) return;
+
+    const url = URL.createObjectURL(mediaFile);
+    const frame = requestAnimationFrame(() =>
+      setMediaPreview({ file: mediaFile, src: url }),
+    );
+    return () => {
+      cancelAnimationFrame(frame);
+      URL.revokeObjectURL(url);
+    };
+  }, [mediaFile]);
+
+  const openCropModal = async (file: File) => {
+    try {
+      const url = await createCropImageSource(file);
+      setCropImageSrc(url);
+      setCropModalOpen(true);
+    } catch {
+      toast.error("Could not read the selected image. Please try selecting it again.");
+    }
   };
 
   const handleCropped = useCallback(
@@ -170,7 +193,7 @@ export function BasicInfoStep({
         setCropImageSrc(null);
       }
     },
-    [onMediaChange, cropImageSrc],
+    [onMediaChange, cropImageSrc, setCropModalOpen, setCropImageSrc],
   );
 
   const handleCropModalChange = useCallback(
@@ -181,7 +204,7 @@ export function BasicInfoStep({
         setCropImageSrc(null);
       }
     },
-    [cropImageSrc],
+    [cropImageSrc, setCropModalOpen, setCropImageSrc],
   );
 
   const handleDrop = (e: React.DragEvent<HTMLLabelElement>) => {
@@ -501,7 +524,7 @@ export function BasicInfoStep({
         {mediaFile ? (
           <div className="relative aspect-square w-full max-w-[320px] overflow-hidden rounded-xl border border-border">
             <img
-              src={URL.createObjectURL(mediaFile)}
+              src={mediaPreview?.file === mediaFile ? mediaPreview.src : ""}
               alt="Preview"
               className="w-full h-full object-cover"
             />

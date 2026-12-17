@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { createCropImageSource } from "@/lib/crop-image-source";
 import {
   useMyProfile,
   useUpdateMyProfile,
@@ -93,17 +94,21 @@ export function ProfileEditorPage() {
     [updateProfile],
   );
 
-  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
       toast.error("Photo must be under 5MB");
       return;
     }
-    const url = URL.createObjectURL(file);
-    setCropImageSrc(url);
-    setCropModalOpen(true);
-    e.target.value = "";
+    try {
+      const url = await createCropImageSource(file);
+      setCropImageSrc(url);
+      setCropModalOpen(true);
+    } catch {
+      toast.error("Could not read the selected image. Please try selecting it again.");
+    }
   };
 
   const handleCropped = useCallback(
@@ -130,17 +135,21 @@ export function ProfileEditorPage() {
     [cropImageSrc],
   );
 
-  const handleBannerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleBannerChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
       toast.error("Banner must be under 5MB");
       return;
     }
-    const url = URL.createObjectURL(file);
-    setBannerCropSrc(url);
-    setBannerCropOpen(true);
-    e.target.value = "";
+    try {
+      const url = await createCropImageSource(file);
+      setBannerCropSrc(url);
+      setBannerCropOpen(true);
+    } catch {
+      toast.error("Could not read the selected image. Please try selecting it again.");
+    }
   };
 
   const handleBannerCropped = useCallback(

@@ -43,6 +43,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { CropImageModal } from "@/components/ui/crop-image-modal";
+import { createCropImageSource } from "@/lib/crop-image-source";
 
 const STEPS = [
   "Basic details",
@@ -430,6 +431,7 @@ function ProductEditorForm({
   const uploadQueueRef = useRef<File[]>([]);
   const cropImageSrcRef = useRef<string | null>(null);
   const cropFileRef = useRef<File | null>(null);
+  const cropSourceLoadingRef = useRef(false);
   const categories = categoryQuery.data ?? [];
   const currentCategory = categories.find((category) => category.name === form.category);
   const estimatedDiscount = useMemo(() => {
@@ -597,6 +599,7 @@ function ProductEditorForm({
   }
 
   function showNextMediaCrop() {
+    if (cropSourceLoadingRef.current) return;
     const nextFile = uploadQueueRef.current.shift();
     if (!nextFile) {
       setCropImageSrc(null);
@@ -607,11 +610,22 @@ function ProductEditorForm({
     }
 
     if (nextFile.type.startsWith("image/")) {
-      const imageSrc = URL.createObjectURL(nextFile);
-      cropImageSrcRef.current = imageSrc;
-      cropFileRef.current = nextFile;
-      setCropImageSrc(imageSrc);
-      setCropModalOpen(true);
+      cropSourceLoadingRef.current = true;
+      void createCropImageSource(nextFile)
+        .then((imageSrc) => {
+          cropSourceLoadingRef.current = false;
+          cropImageSrcRef.current = imageSrc;
+          cropFileRef.current = nextFile;
+          setCropImageSrc(imageSrc);
+          setCropModalOpen(true);
+        })
+        .catch(() => {
+          cropSourceLoadingRef.current = false;
+          uploadQueueRef.current = [];
+          setUploading(false);
+          setUploadPercent(0);
+          showError("Could not read the selected image. Please try selecting it again.");
+        });
       return;
     }
 

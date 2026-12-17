@@ -45,6 +45,7 @@ import {
 } from "./achievement-types";
 import { useCreateAchievement, useUpdateAchievement } from "@/hooks/use-experience";
 import { CropImageModal } from "@/components/ui/crop-image-modal";
+import { createCropImageSource } from "@/lib/crop-image-source";
 
 const defaultDraftStorageKey = "morporfiil-achievement-draft";
 
@@ -254,7 +255,11 @@ export function AchievementForm({
       return;
     }
 
-    setCropSource(URL.createObjectURL(file));
+    try {
+      setCropSource(await createCropImageSource(file));
+    } catch {
+      toast.error("Could not read the selected image. Please try selecting it again.");
+    }
   }
 
   async function handleCroppedUpload(file: File) {

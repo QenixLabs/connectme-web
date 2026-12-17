@@ -2,11 +2,13 @@
 
 import { useRef, useState, useCallback, useEffect } from "react";
 import { Camera, BadgeCheck, ImagePlus } from "lucide-react";
+import { toast } from "sonner";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Switch } from "@/components/ui/switch";
 import { Card } from "@/components/ui/card";
 import { CropImageModal } from "@/components/ui/crop-image-modal";
+import { createCropImageSource } from "@/lib/crop-image-source";
 import { InlineField } from "./inline-field";
 import { TrustScoreRing } from "./trust-score-ring";
 import { PublicLinkButton } from "./public-link-button";
@@ -50,16 +52,21 @@ export function ProfileHeader({
     onFieldUpdate("availability", checked ? "available" : "busy");
   };
 
-  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
+      toast.error("Photo must be under 5MB");
       return;
     }
-    const url = URL.createObjectURL(file);
-    setCropImageSrc(url);
-    setCropModalOpen(true);
-    e.target.value = "";
+    try {
+      const url = await createCropImageSource(file);
+      setCropImageSrc(url);
+      setCropModalOpen(true);
+    } catch {
+      toast.error("Could not read the selected image. Please try selecting it again.");
+    }
   };
 
   const handleCropped = useCallback(
@@ -81,16 +88,21 @@ export function ProfileHeader({
     [cropImageSrc],
   );
 
-  const handleBannerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleBannerChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
+      toast.error("Banner must be under 5MB");
       return;
     }
-    const url = URL.createObjectURL(file);
-    setBannerCropSrc(url);
-    setBannerCropOpen(true);
-    e.target.value = "";
+    try {
+      const url = await createCropImageSource(file);
+      setBannerCropSrc(url);
+      setBannerCropOpen(true);
+    } catch {
+      toast.error("Could not read the selected image. Please try selecting it again.");
+    }
   };
 
   const handleBannerCropped = useCallback(
