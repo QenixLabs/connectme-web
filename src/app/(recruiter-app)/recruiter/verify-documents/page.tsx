@@ -37,6 +37,7 @@ import {
   useUploadVerificationDoc,
   useVerification,
 } from "@/hooks/use-verification";
+import { getApiErrorMessage } from "@/lib/api/client";
 import { VerificationTypeDropdown } from "@/components/shared/verification-type-dropdown";
 
 const documentTypes = [
@@ -219,8 +220,8 @@ export default function RecruiterVerifyDocumentsPage() {
           await submitVerification.mutateAsync(verification._id);
           setNotice("Documents submitted for verification.");
           toast.success("Documents submitted for verification");
-        } catch {
-          toast.error("Failed to submit. Please try again.");
+        } catch (error) {
+          toast.error(getApiErrorMessage(error, "Failed to submit. Please try again."));
         }
       } else {
         scrollToUpload();

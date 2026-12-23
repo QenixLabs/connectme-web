@@ -30,6 +30,7 @@ import { useAuthStore } from "@/providers/auth-store-provider";
 import { useVerification, useCreateVerification, useUploadVerificationDoc, useRemoveVerificationDoc, useSubmitVerification } from "@/hooks/use-verification";
 import { Skeleton } from "@/components/ui/skeleton";
 import { VerificationTypeDropdown } from "@/components/shared/verification-type-dropdown";
+import { getApiErrorMessage } from "@/lib/api/client";
 
 const steps = [
   {
@@ -189,8 +190,8 @@ export default function TalentVerifyDocumentsPage() {
     try {
       await submitVerification.mutateAsync(verification._id);
       toast.success("Documents submitted for verification");
-    } catch {
-      toast.error("Failed to submit. Please try again.");
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, "Failed to submit. Please try again."));
     }
   }, [verification, submitVerification]);
 
