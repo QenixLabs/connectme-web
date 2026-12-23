@@ -19,8 +19,14 @@ try {
   throw new Error("The Capacitor app URL must be a valid HTTPS URL");
 }
 
-if (appUrl.protocol !== "https:" || appUrl.username || appUrl.password) {
-  throw new Error("The Capacitor app URL must be a valid HTTPS URL");
+const isLocalUrl =
+  appUrl.hostname === "localhost" ||
+  appUrl.hostname === "127.0.0.1" ||
+  appUrl.hostname === "10.0.2.2" ||
+  appUrl.hostname.startsWith("192.168.");
+
+if (!isLocalUrl && appUrl.protocol !== "https:") {
+  throw new Error("The production Capacitor app URL must be a valid HTTPS URL");
 }
 
 const config: CapacitorConfig = {
@@ -29,8 +35,14 @@ const config: CapacitorConfig = {
   webDir: "www",
   server: {
     url: appUrl.origin,
-    cleartext: false,
-    allowNavigation: ["accounts.google.com"],
+    cleartext: isLocalUrl,
+    allowNavigation: [
+      "*.morprofiil.in",
+      "morprofiil.in",
+      "accounts.google.com",
+      "*.googleapis.com",
+      "*.google.com"
+    ],
   },
 };
 
