@@ -92,9 +92,9 @@ function OpportunityCover({
   imageUrl?: string;
   initials: string;
 }) {
-  const [imageFailed, setImageFailed] = useState(false);
+  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
 
-  if (!imageUrl || imageFailed) {
+  if (!imageUrl || failedImageUrl === imageUrl) {
     return (
       <AvatarPlaceholder
         initials={initials}
@@ -110,7 +110,7 @@ function OpportunityCover({
         alt=""
         className="size-full object-cover"
         loading="lazy"
-        onError={() => setImageFailed(true)}
+        onError={() => setFailedImageUrl(imageUrl)}
       />
     </div>
   );
