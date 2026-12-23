@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -80,6 +81,39 @@ function AvatarPlaceholder({
       aria-hidden
     >
       {initials}
+    </div>
+  );
+}
+
+function OpportunityCover({
+  imageUrl,
+  initials,
+}: {
+  imageUrl?: string;
+  initials: string;
+}) {
+  const [imageFailed, setImageFailed] = useState(false);
+
+  if (!imageUrl || imageFailed) {
+    return (
+      <AvatarPlaceholder
+        initials={initials}
+        className="size-16 shrink-0 self-center rounded-xl text-sm"
+      />
+    );
+  }
+
+  return (
+    <div className="relative size-16 shrink-0 self-center overflow-hidden rounded-xl bg-muted">
+      <Image
+        src={imageUrl}
+        alt=""
+        fill
+        sizes="64px"
+        unoptimized
+        className="object-cover"
+        onError={() => setImageFailed(true)}
+      />
     </div>
   );
 }
@@ -510,9 +544,9 @@ export function DashboardContent() {
                 href={`/talent/opportunities/${o._id}`}
                 className="group flex items-stretch gap-3 rounded-2xl border bg-card p-3 shadow-sm transition-colors hover:border-primary/30 hover:bg-accent-purple/5"
               >
-                <AvatarPlaceholder
+                <OpportunityCover
+                  imageUrl={o.cover_image_url}
                   initials={opportunityInitials}
-                  className="size-16 shrink-0 self-center rounded-xl text-sm"
                 />
                 <div className="min-w-0 flex-1">
                   <h3 className="truncate text-[13px] font-bold leading-tight text-foreground">
