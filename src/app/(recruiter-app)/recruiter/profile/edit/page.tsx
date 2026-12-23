@@ -989,8 +989,8 @@ export default function RecruiterProfileEditPage() {
         toast.error("Only JPEG, PNG, and WEBP images are allowed");
         return;
       }
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error("Photo must be under 5MB");
+      if (file.size > 10 * 1024 * 1024) {
+        toast.error("Photo must be under 10MB");
         return;
       }
       try {

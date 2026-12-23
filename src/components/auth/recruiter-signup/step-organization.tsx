@@ -42,6 +42,7 @@ export type OrgValues = {
 const industries = ["Film", "Television", "OTT / Digital", "Advertising", "Events", "Music"];
 const yearOptions = ["Less than 1", "1 - 3", "3 - 5", "5 - 10", "10+"];
 const teamOptions = ["Just me", "2 - 10", "11 - 50", "51 - 200", "200+"];
+const PROFILE_PHOTO_MAX_BYTES = 10 * 1024 * 1024;
 
 function OrgDropdown({
   icon,
@@ -244,9 +245,9 @@ export function StepOrganization({
       toast.error("Use a PNG, JPG or SVG image for your logo.");
       return;
     }
-    if (file.size > 2 * 1024 * 1024) {
-      setLogoError("Logo must be under 2 MB.");
-      toast.error("Logo must be under 2 MB.");
+    if (file.size > PROFILE_PHOTO_MAX_BYTES) {
+      setLogoError("Logo must be under 10 MB.");
+      toast.error("Logo must be under 10 MB.");
       return;
     }
 
@@ -271,9 +272,9 @@ export function StepOrganization({
       toast.error("Use a PNG, JPG or SVG image for your logo.");
       return;
     }
-    if (file.size > 2 * 1024 * 1024) {
-      setLogoError("Logo must be under 2 MB.");
-      toast.error("Logo must be under 2 MB.");
+    if (file.size > PROFILE_PHOTO_MAX_BYTES) {
+      setLogoError("Logo must be under 10 MB.");
+      toast.error("Logo must be under 10 MB.");
       return;
     }
     onLogoChange?.(file);
