@@ -105,13 +105,11 @@ function OpportunityCover({
 
   return (
     <div className="relative size-16 shrink-0 self-center overflow-hidden rounded-xl bg-muted">
-      <Image
+      <img
         src={imageUrl}
         alt=""
-        fill
-        sizes="64px"
-        unoptimized
-        className="object-cover"
+        className="size-full object-cover"
+        loading="lazy"
         onError={() => setImageFailed(true)}
       />
     </div>
