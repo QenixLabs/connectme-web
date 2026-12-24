@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { talentApi } from "@/lib/api/talent";
+import { talentProfileKeys } from "@/hooks/use-talent-profile";
 
 // ── Query Key Factory ──────────────────────────────────────
 export const experienceKeys = {
@@ -48,6 +49,8 @@ export function useCreateAchievement() {
       qc.invalidateQueries({ queryKey: experienceKeys.achievements() });
       qc.invalidateQueries({ queryKey: experienceKeys.credits() });
       qc.invalidateQueries({ queryKey: experienceKeys.awards() });
+      qc.invalidateQueries({ queryKey: [...talentProfileKeys.all, "credits"] });
+      qc.invalidateQueries({ queryKey: [...talentProfileKeys.all, "achievements"] });
     },
   });
 }
@@ -61,6 +64,8 @@ export function useUpdateAchievement() {
       qc.invalidateQueries({ queryKey: experienceKeys.achievements() });
       qc.invalidateQueries({ queryKey: experienceKeys.credits() });
       qc.invalidateQueries({ queryKey: experienceKeys.awards() });
+      qc.invalidateQueries({ queryKey: [...talentProfileKeys.all, "credits"] });
+      qc.invalidateQueries({ queryKey: [...talentProfileKeys.all, "achievements"] });
     },
   });
 }
@@ -73,6 +78,8 @@ export function useDeleteAchievement() {
       qc.invalidateQueries({ queryKey: experienceKeys.achievements() });
       qc.invalidateQueries({ queryKey: experienceKeys.credits() });
       qc.invalidateQueries({ queryKey: experienceKeys.awards() });
+      qc.invalidateQueries({ queryKey: [...talentProfileKeys.all, "credits"] });
+      qc.invalidateQueries({ queryKey: [...talentProfileKeys.all, "achievements"] });
     },
   });
 }
@@ -86,6 +93,7 @@ export function useCreateCredit() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: experienceKeys.credits() });
       qc.invalidateQueries({ queryKey: experienceKeys.achievements() });
+      qc.invalidateQueries({ queryKey: [...talentProfileKeys.all, "credits"] });
     },
   });
 }
@@ -98,6 +106,7 @@ export function useUpdateCredit() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: experienceKeys.credits() });
       qc.invalidateQueries({ queryKey: experienceKeys.achievements() });
+      qc.invalidateQueries({ queryKey: [...talentProfileKeys.all, "credits"] });
     },
   });
 }
@@ -109,6 +118,7 @@ export function useDeleteCredit() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: experienceKeys.credits() });
       qc.invalidateQueries({ queryKey: experienceKeys.achievements() });
+      qc.invalidateQueries({ queryKey: [...talentProfileKeys.all, "credits"] });
     },
   });
 }

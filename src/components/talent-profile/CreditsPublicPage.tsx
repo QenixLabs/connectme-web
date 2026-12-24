@@ -3,8 +3,15 @@
 import Link from "next/link";
 import { ArrowLeft, Clapperboard, Loader2 } from "lucide-react";
 import { useAuthStore } from "@/providers/auth-store-provider";
-import { usePublicTalentProfile, useTalentCredits } from "@/hooks/use-talent-profile";
-import { isPrivateTalentProfileResponse } from "@/lib/api/talent";
+import {
+  usePublicTalentProfile,
+  useTalentAchievements,
+  useTalentCredits,
+} from "@/hooks/use-talent-profile";
+import {
+  isPrivateTalentProfileResponse,
+  type Achievement,
+} from "@/lib/api/talent";
 import { PrivateProfilePreview } from "./PrivateProfilePreview";
 import { CreditsSection } from "./sections/CreditsSection";
 import { toExperienceItems } from "./data";
@@ -12,11 +19,16 @@ import { toExperienceItems } from "./data";
 export function CreditsPublicPage({ username }: { username: string }) {
   const profileQuery = usePublicTalentProfile(username);
   const creditsQuery = useTalentCredits(username);
+  const achievementsQuery = useTalentAchievements(username);
   const authUser = useAuthStore((state) => state.user);
   const viewerRole =
     (authUser?.role as "talent" | "recruiter" | "admin" | null) ?? null;
 
-  if (profileQuery.isLoading || creditsQuery.isLoading) {
+  if (
+    profileQuery.isLoading ||
+    creditsQuery.isLoading ||
+    achievementsQuery.isLoading
+  ) {
     return (
       <main className="mx-auto flex min-h-[60svh] max-w-3xl items-center justify-center px-4">
         <Loader2 className="size-6 animate-spin text-brand" aria-label="Loading credits" />
@@ -50,9 +62,18 @@ export function CreditsPublicPage({ username }: { username: string }) {
     );
   }
 
-  const credits = Array.isArray(creditsQuery.data)
-    ? toExperienceItems(creditsQuery.data)
-    : [];
+  const credits = toExperienceItems(
+    Array.isArray(creditsQuery.data) ? creditsQuery.data : [],
+    Array.isArray(achievementsQuery.data)
+      ? (achievementsQuery.data as Achievement[])
+      : [],
+  );
+  const hasAchievementCredits =
+    Array.isArray(achievementsQuery.data) &&
+    achievementsQuery.data.some((achievement) => achievement.type === "credit");
+  const showLoadError =
+    (Boolean(creditsQuery.error) && !hasAchievementCredits) ||
+    (Boolean(achievementsQuery.error) && !Array.isArray(creditsQuery.data));
 
   return (
     <main className="min-h-screen bg-background px-4 py-5 text-foreground sm:px-6 sm:py-8">
@@ -75,7 +96,7 @@ export function CreditsPublicPage({ username }: { username: string }) {
             </p>
           </div>
         </header>
-        {creditsQuery.error ? (
+        {showLoadError ? (
           <section
             role="alert"
             className="rounded-2xl border border-destructive/20 bg-card p-5 text-sm"

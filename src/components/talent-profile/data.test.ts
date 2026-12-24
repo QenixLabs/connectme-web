@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { PortfolioApiResponse, Testimonial } from "@/lib/api/talent";
-import { computeRating, toPortfolioItems } from "./data";
+import type {
+  Achievement,
+  Credit,
+  PortfolioApiResponse,
+  Testimonial,
+} from "@/lib/api/talent";
+import { computeRating, toExperienceItems, toPortfolioItems } from "./data";
 
 const testimonial = (rating?: number): Testimonial => ({
   _id: "review-id",
@@ -42,5 +47,38 @@ describe("computeRating", () => {
 
   it("returns no rating when there are no rated testimonials", () => {
     expect(computeRating([testimonial()])).toEqual({ average: 0, count: 0 });
+  });
+
+  it("includes credit-type achievements in public credits, but not learning milestones", () => {
+    const credits: Credit[] = [];
+    const achievements: Achievement[] = [
+      {
+        _id: "training-1",
+        user_id: "talent-1",
+        type: "training",
+        title: "Acting workshop",
+        created_at: "2026-01-01T00:00:00.000Z",
+      },
+      {
+        _id: "credit-1",
+        user_id: "talent-1",
+        type: "credit",
+        project_name: "Short Film",
+        role_played: "Lead",
+        platform: "Indie Films",
+        year: 2025,
+        created_at: "2026-01-01T00:00:00.000Z",
+      },
+    ];
+
+    expect(toExperienceItems(credits, achievements)).toEqual([
+      expect.objectContaining({
+        id: "credit-1",
+        projectName: "Short Film",
+        role: "Lead",
+        platform: "Indie Films",
+        year: 2025,
+      }),
+    ]);
   });
 });

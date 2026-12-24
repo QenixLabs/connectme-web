@@ -355,23 +355,27 @@ export function Dashboard({
           />
           <SummaryCard
             title="Credits"
-            subtitle={profile.credits.length > 0 ? `${profile.credits.length} ${profile.credits.length === 1 ? "credit" : "credits"}` : "No credits added"}
+            subtitle={profile.credits.length > 0 ? `${profile.credits.length} ${profile.credits.length === 1 ? "credit" : "credits"}` : "Films, shows, ads & campaigns"}
             icon={<Clapperboard className="size-[17px]" />}
             done={profile.credits.length > 0}
             actionLabel={profile.credits.length > 0 ? undefined : "+ Add"}
             onClick={() => router.push("/talent/profile/credits")}
           >
-            {profile.credits[0]?.project ? <p className="mt-3 truncate text-xs text-muted-foreground">{profile.credits[0].project}</p> : null}
+            <p className="mt-3 truncate text-xs text-muted-foreground">
+              {profile.credits[0]?.project || "Project work and your role"}
+            </p>
           </SummaryCard>
           <SummaryCard
             title="Awards & Training"
-            subtitle={profile.awards.length > 0 ? `${profile.awards.length} ${profile.awards.length === 1 ? "award" : "awards"}` : "Add awards, training & certifications"}
+            subtitle={profile.awards.length > 0 ? `${profile.awards.length} ${profile.awards.length === 1 ? "award" : "awards"}` : "Recognition, courses & certifications"}
             icon={<Trophy className="size-[17px]" />}
             done={profile.awards.length > 0}
             actionLabel="Open"
             onClick={() => router.push("/talent/experience")}
           >
-            {profile.awards[0]?.name ? <p className="mt-3 truncate text-xs text-muted-foreground">{profile.awards[0].name}</p> : null}
+            <p className="mt-3 truncate text-xs text-muted-foreground">
+              {profile.awards[0]?.name || "Awards, training and workshops"}
+            </p>
           </SummaryCard>
         </div>
 

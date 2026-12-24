@@ -47,9 +47,9 @@ const scopeConfig: Record<AchievementManageScope, {
 }> = {
   all: {
     title: "Manage Awards & Training",
-    subtitle: "Add, edit and organize your credits, awards, trainings and certifications.",
+    subtitle: "Awards and nominations recognize your work; training, workshops and certifications show what you have learned.",
     addTitle: "Add New Achievement",
-    addDescription: "Add awards, nominations, trainings, workshops, certifications or institutions to your profile.",
+    addDescription: "Choose Awards & Training for recognition or learning milestones. Use Credits for films, shows, campaigns and other projects you worked on.",
     addButton: "Add Achievement",
     listTitle: "Your Achievements",
     emptyTitle: "Your spotlight is ready",
@@ -58,9 +58,9 @@ const scopeConfig: Record<AchievementManageScope, {
   },
   credits: {
     title: "Manage Credits",
-    subtitle: "Keep your films, shows, campaigns and productions organized in one place.",
+    subtitle: "Show the films, shows, campaigns and productions you worked on, including your role.",
     addTitle: "Add New Credit",
-    addDescription: "Add a project credit with your role, production details and proof.",
+    addDescription: "Credits describe project work and production roles. For awards, nominations or training, use Awards & Training.",
     addButton: "Add Credit",
     listTitle: "Your Credits",
     emptyTitle: "Your credits are ready to shine",

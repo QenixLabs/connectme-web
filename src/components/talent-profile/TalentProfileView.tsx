@@ -20,6 +20,7 @@ import type {
   TalentSkill,
   PortfolioApiResponse,
   Credit,
+  Achievement,
   Testimonial,
   Award as AwardType,
 } from "@/lib/api/talent";
@@ -69,6 +70,7 @@ export function TalentProfileView({
   profile,
   portfolioItems,
   credits,
+  creditAchievements,
   testimonials,
   awards,
   viewerRole,
@@ -79,6 +81,7 @@ export function TalentProfileView({
   profile: TalentProfile;
   portfolioItems: PortfolioApiResponse[];
   credits: Credit[];
+  creditAchievements?: Achievement[];
   testimonials: Testimonial[];
   awards: AwardType[];
   viewerRole: "talent" | "recruiter" | "admin" | null;
@@ -102,7 +105,10 @@ export function TalentProfileView({
   const achievementsHref = `/talent/${encodeURIComponent(profile.username)}/achievements`;
   const creditsHref = `/talent/${encodeURIComponent(profile.username)}/credits`;
 
-  const creditItems = useMemo(() => toExperienceItems(credits), [credits]);
+  const creditItems = useMemo(
+    () => toExperienceItems(credits, creditAchievements ?? []),
+    [credits, creditAchievements],
+  );
   const awardItems = useMemo(() => toAwardItems(awards), [awards]);
   const reviewItems = useMemo(() => toReviewItems(testimonials), [testimonials]);
   const skills = useMemo<TalentSkill[]>(

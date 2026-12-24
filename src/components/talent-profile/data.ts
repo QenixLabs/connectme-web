@@ -2,6 +2,7 @@ import type {
   TalentProfile,
   PortfolioApiResponse,
   Credit,
+  Achievement,
   Testimonial,
   Award,
 } from "@/lib/api/talent";
@@ -215,15 +216,12 @@ export function toPortfolioItems(
   });
 }
 
-export function toExperienceItems(credits: Credit[]): ExperienceItem[] {
-  return credits
+export function toExperienceItems(
+  credits: Credit[],
+  achievements: Achievement[] = [],
+): ExperienceItem[] {
+  const creditItems = credits
     .filter((c) => c.type === "credit")
-    .sort((a, b) => {
-      if (!a.year && !b.year) return 0;
-      if (!a.year) return 1;
-      if (!b.year) return -1;
-      return b.year - a.year;
-    })
     .map((c) => ({
       id: c._id,
       year: c.year,
@@ -236,6 +234,42 @@ export function toExperienceItems(credits: Credit[]): ExperienceItem[] {
       mediaUrl: c.media_url || c.proof_url || c.credit_url,
       description: c.description || "",
     }));
+
+  const achievementCreditItems = achievements
+    .filter((achievement) => achievement.type === "credit")
+    .map((achievement) => {
+      const projectName = achievement.project_name || achievement.title;
+      return {
+        id: achievement._id,
+        year: achievement.year,
+        role: achievement.role_played || achievement.role_level || "",
+        platform:
+          achievement.platform ||
+          achievement.organization ||
+          achievement.institution ||
+          achievement.awarding_body,
+        company: [projectName, achievement.director].filter(Boolean).join(" • "),
+        projectName,
+        director: achievement.director,
+        creditUrl: achievement.credit_url,
+        mediaUrl:
+          achievement.media_url ||
+          achievement.proof_url ||
+          achievement.credit_url,
+        description: achievement.description || "",
+      };
+    });
+
+  const itemsById = new Map(
+    [...creditItems, ...achievementCreditItems].map((item) => [item.id, item]),
+  );
+
+  return [...itemsById.values()].sort((a, b) => {
+    if (!a.year && !b.year) return 0;
+    if (!a.year) return 1;
+    if (!b.year) return -1;
+    return b.year - a.year;
+  });
 }
 
 export function toAwardItems(awards: Award[]): AwardItem[] {

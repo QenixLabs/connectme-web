@@ -94,9 +94,10 @@ export function PublicTalentProfileClient({
   const portfolioItems = Array.isArray(portfolioRaw) ? portfolioRaw : [];
   const credits = Array.isArray(creditsRaw) ? creditsRaw : [];
   const testimonials = Array.isArray(testimonialsRaw) ? testimonialsRaw : [];
-  const awards = toProfileAwards(
-    Array.isArray(achievementsRaw) ? (achievementsRaw as Achievement[]) : [],
-  );
+  const achievements = Array.isArray(achievementsRaw)
+    ? (achievementsRaw as Achievement[])
+    : [];
+  const awards = toProfileAwards(achievements);
 
   const user = useAuthStore((state) => state.user);
   const viewerRole = (user?.role as "talent" | "recruiter" | "admin" | null) ?? null;
@@ -138,6 +139,7 @@ export function PublicTalentProfileClient({
       profile={profile}
       portfolioItems={portfolioItems}
       credits={credits}
+      creditAchievements={achievements}
       testimonials={testimonials}
       awards={awards}
       viewerRole={viewerRole}
