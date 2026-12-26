@@ -26,6 +26,7 @@ import { AchievementHero } from "./AchievementHero";
 import { AchievementManageRow } from "./AchievementManageRow";
 import { AchievementStats } from "./AchievementStats";
 import {
+  ACHIEVEMENT_TYPE_CONFIG,
   getAchievementSearchText,
   isVerifiedAchievement,
   type AchievementFilter,
@@ -47,19 +48,19 @@ const scopeConfig: Record<AchievementManageScope, {
 }> = {
   all: {
     title: "Manage Awards & Training",
-    subtitle: "Awards and nominations recognize your work; training, workshops and certifications show what you have learned.",
-    addTitle: "Add New Achievement",
-    addDescription: "Choose Awards & Training for recognition or learning milestones. Use Credits for films, shows, campaigns and other projects you worked on.",
-    addButton: "Add Achievement",
-    listTitle: "Your Achievements",
+    subtitle: "Showcase awards, nominations, training, workshops and certifications that highlight your experience.",
+    addTitle: "Add Award or Training",
+    addDescription: "Add an award, nomination, course, workshop, certification or institution to your profile.",
+    addButton: "Add Award or Training",
+    listTitle: "Your Awards & Training",
     emptyTitle: "Your spotlight is ready",
-    emptyDescription: "Add a milestone to give recruiters a richer view of your journey.",
-    recordLabel: "Credits",
+    emptyDescription: "Add an award or training milestone to give recruiters a richer view of your journey.",
+    recordLabel: "Records",
   },
   credits: {
     title: "Manage Credits",
     subtitle: "Show the films, shows, campaigns and productions you worked on, including your role.",
-    addTitle: "Add New Credit",
+    addTitle: "Add a Credit",
     addDescription: "Credits describe project work and production roles. For awards, nominations or training, use Awards & Training.",
     addButton: "Add Credit",
     listTitle: "Your Credits",
@@ -141,10 +142,10 @@ export function AchievementManagePage({ scope = "all" }: { scope?: AchievementMa
     if (!deleteTarget) return;
     try {
       await deleteMutation.mutateAsync(deleteTarget._id);
-      toast.success("Achievement deleted");
+      toast.success(`${ACHIEVEMENT_TYPE_CONFIG[deleteTarget.type].label} deleted`);
       setDeleteTarget(null);
     } catch {
-      toast.error("Could not delete achievement");
+      toast.error(scope === "credits" ? "Could not delete credit" : "Could not delete profile record");
     }
   }
 
@@ -160,9 +161,9 @@ export function AchievementManagePage({ scope = "all" }: { scope?: AchievementMa
           previewHref={publicPath}
           onShare={() => {
             if (typeof navigator !== "undefined" && navigator.share) {
-              navigator.share({ title: "Morporfiil achievements", url: getPublicUrl() }).catch(() => undefined);
+              navigator.share({ title: scope === "credits" ? "Morporfiil credits" : "Morporfiil awards & training", url: getPublicUrl() }).catch(() => undefined);
             } else {
-              toast.info("Use Preview Profile to share your public achievements");
+              toast.info("Use Preview Profile to share this section");
             }
           }}
           onCopyLink={async () => {
@@ -265,13 +266,13 @@ export function AchievementManagePage({ scope = "all" }: { scope?: AchievementMa
 
           {achievementsQuery.isError ? (
             <Card className="rounded-[24px] border-[#f1d8df] bg-[#fff8fa]">
-              <CardContent className="p-6 text-center text-sm text-[#a53b57]">Could not load achievements. Please try again.</CardContent>
+              <CardContent className="p-6 text-center text-sm text-[#a53b57]">Could not load your profile records. Please try again.</CardContent>
             </Card>
           ) : filteredAchievements.length === 0 ? (
             <Card className="rounded-[24px] border-dashed border-[#dcd6f2] bg-white/70">
               <CardContent className="flex flex-col items-center p-8 text-center">
                 <span className="grid size-12 place-items-center rounded-[16px] bg-[#f1edff] text-[#6840df]"><Sparkles className="size-5" /></span>
-                <h3 className="mt-3 text-sm font-extrabold text-[#14225b]">{scopedAchievements.length ? "No matching achievements" : config.emptyTitle}</h3>
+                <h3 className="mt-3 text-sm font-extrabold text-[#14225b]">{scopedAchievements.length ? "No matching records" : config.emptyTitle}</h3>
                 <p className="mt-1 max-w-xs text-[11px] leading-relaxed text-[#8588a6]">{scopedAchievements.length ? "Try another search or category." : config.emptyDescription}</p>
                 {!scopedAchievements.length && (
                   <Button type="button" variant="ghost" onClick={startAdd} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-full bg-[#f1edff] px-4 text-xs font-bold text-[#5e34d7] hover:bg-[#e8e1ff]"><Plus className="size-4" /> {config.addButton}</Button>
@@ -307,9 +308,9 @@ export function AchievementManagePage({ scope = "all" }: { scope?: AchievementMa
       <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <AlertDialogContent className="rounded-[24px]">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-[#14225b]">Delete this achievement?</AlertDialogTitle>
+            <AlertDialogTitle className="text-[#14225b]">Delete this {deleteTarget ? ACHIEVEMENT_TYPE_CONFIG[deleteTarget.type].label.toLowerCase() : "record"}?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will remove &quot;{deleteTarget?.title || deleteTarget?.project_name || "this milestone"}&quot; from your profile. This action cannot be undone.
+              This will remove &quot;{deleteTarget?.title || deleteTarget?.project_name || "this record"}&quot; from your profile. This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

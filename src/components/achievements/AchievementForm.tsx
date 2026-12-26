@@ -111,20 +111,30 @@ function getDefaultValues(
 
 function getTitleLabel(type: AchievementType) {
   if (type === "credit") return "Project / Credit *";
-  return "Title / Name *";
+  if (type === "award") return "Award name *";
+  if (type === "nomination") return "Nomination name *";
+  if (type === "training") return "Course / Training name *";
+  if (type === "workshop") return "Workshop name *";
+  if (type === "certification") return "Certification name *";
+  return "Institution name *";
 }
 
 function getOrganizationLabel(type: AchievementType) {
   if (type === "credit") return "Production Company *";
-  if (type === "training" || type === "workshop" || type === "certification" || type === "institution") {
-    return "Institution / Organisation *";
-  }
-  return "Organisation / Event *";
+  if (type === "award" || type === "nomination") return "Awarding body / Event *";
+  if (type === "training" || type === "workshop") return "Training provider *";
+  return "Institution / Organisation *";
 }
 
-function getRoleLabel(type: AchievementType) {
-  if (type === "credit") return "Role";
-  return "Category / Role";
+function getOrganizationPlaceholder(type: AchievementType) {
+  if (type === "credit") return "Production company";
+  if (type === "award" || type === "nomination") return "Awarding body or event";
+  if (type === "training" || type === "workshop") return "Training provider";
+  return "Institution or organisation";
+}
+
+function getRecordLabel(type: AchievementType, mode: "default" | "credits") {
+  return mode === "credits" ? "Credit" : ACHIEVEMENT_TYPE_CONFIG[type].label;
 }
 
 function getPayload(
@@ -200,6 +210,9 @@ export function AchievementForm({
   const selectedType = useWatch({ control: form.control, name: "type" });
   const description = useWatch({ control: form.control, name: "description" }) || "";
   const uploadedProof = useWatch({ control: form.control, name: "proof_url" });
+  const isLearningRecord = ["training", "workshop", "certification", "institution"].includes(selectedType);
+  const isAwardRecord = selectedType === "award" || selectedType === "nomination";
+  const recordLabel = getRecordLabel(selectedType, mode);
   const proofPreview = localProofPreview || achievement?.proof_url;
   const proofName = uploadedProof
     ? "Image ready to save"
@@ -292,15 +305,15 @@ export function AchievementForm({
         const updateData = { ...payload };
         delete (updateData as { type?: unknown }).type;
         await updateMutation.mutateAsync({ id: achievement._id, data: updateData });
-        toast.success("Achievement updated");
+        toast.success(`${recordLabel} updated`);
       } else {
         await createMutation.mutateAsync(payload);
-        toast.success("Achievement added");
+        toast.success(`${recordLabel} added`);
       }
       window.localStorage.removeItem(draftStorageKey);
       onOpenChange(false);
     } catch {
-      toast.error("Could not save achievement");
+      toast.error(`Could not save ${recordLabel.toLowerCase()}`);
     }
   }
 
@@ -335,10 +348,10 @@ export function AchievementForm({
       >
         <SheetHeader className="shrink-0 border-b border-[#ece9f7] bg-white/90 px-5 pb-4 pt-5 text-left backdrop-blur-xl sm:px-7">
           <SheetTitle className="text-[20px] tracking-[-0.04em] text-[#14225b]">
-            {isEditing ? "Edit Achievement" : "Add New Achievement"}
+            {isEditing ? `Edit ${recordLabel}` : `Add ${recordLabel}`}
           </SheetTitle>
           <SheetDescription className="mt-1 text-[11px] leading-relaxed text-[#777993]">
-            Add the details recruiters see on your profile. Title and organisation are required.
+            Add the details recruiters need to understand this {recordLabel.toLowerCase()}. Name and organisation are required.
           </SheetDescription>
         </SheetHeader>
 
@@ -351,7 +364,7 @@ export function AchievementForm({
                   name="type"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Achievement Type *</FormLabel>
+                      <FormLabel>Award / Training Type *</FormLabel>
                       <Select value={field.value} onValueChange={field.onChange} disabled={isEditing}>
                         <FormControl>
                           <SelectTrigger className="h-12 rounded-2xl border-[#e1def0] bg-white text-xs">
@@ -359,7 +372,7 @@ export function AchievementForm({
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {ACHIEVEMENT_TYPE_VALUES.map((type) => (
+                          {ACHIEVEMENT_TYPE_VALUES.filter((type) => type !== "credit").map((type) => (
                             <SelectItem key={type} value={type}>
                               {ACHIEVEMENT_TYPE_CONFIG[type].label}
                             </SelectItem>
@@ -378,7 +391,25 @@ export function AchievementForm({
                   <FormItem>
                     <FormLabel>{getTitleLabel(selectedType)}</FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="Best Actor (Feature Film)" className="h-12 rounded-2xl border-[#e1def0] bg-white text-xs" />
+                      <Input
+                        {...field}
+                        placeholder={
+                          selectedType === "credit"
+                            ? "Project or production name"
+                            : selectedType === "award"
+                              ? "e.g. Best Actor"
+                              : selectedType === "nomination"
+                                ? "e.g. Best Actress"
+                                : selectedType === "training"
+                                  ? "e.g. Advanced Acting Course"
+                                  : selectedType === "workshop"
+                                    ? "e.g. Screen Acting Workshop"
+                                    : selectedType === "certification"
+                                      ? "e.g. First Aid Certification"
+                                      : "Institution name"
+                        }
+                        className="h-12 rounded-2xl border-[#e1def0] bg-white text-xs"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -391,7 +422,7 @@ export function AchievementForm({
                   <FormItem>
                     <FormLabel>{getOrganizationLabel(selectedType)}</FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder={selectedType === "credit" ? "Skyline Pictures" : "Mumbai Film Awards"} className="h-12 rounded-2xl border-[#e1def0] bg-white text-xs" />
+                      <Input {...field} placeholder={getOrganizationPlaceholder(selectedType)} className="h-12 rounded-2xl border-[#e1def0] bg-white text-xs" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -403,7 +434,7 @@ export function AchievementForm({
                   name="role_level"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{getRoleLabel(selectedType)}</FormLabel>
+                      <FormLabel>Role</FormLabel>
                       <FormControl>
                         <Input {...field} placeholder="Lead Actor" className="h-12 rounded-2xl border-[#e1def0] bg-white text-xs" />
                       </FormControl>
@@ -411,6 +442,66 @@ export function AchievementForm({
                     </FormItem>
                   )}
                 />
+              )}
+              {isAwardRecord && (
+                <FormField
+                  control={form.control}
+                  name="category"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{selectedType === "award" ? "Award category" : "Nomination category"}</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="e.g. Best Actor" className="h-12 rounded-2xl border-[#e1def0] bg-white text-xs" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+              {isLearningRecord && (
+                <>
+                  <FormField
+                    control={form.control}
+                    name="trainer"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Trainer / Instructor</FormLabel>
+                        <FormControl>
+                          <Input {...field} placeholder="Instructor name (optional)" className="h-12 rounded-2xl border-[#e1def0] bg-white text-xs" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <div className="grid grid-cols-2 gap-3">
+                    <FormField
+                      control={form.control}
+                      name="start_date"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Start date</FormLabel>
+                          <FormControl>
+                            <Input {...field} type="date" className="h-12 rounded-2xl border-[#e1def0] bg-white text-xs" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="end_date"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>End date</FormLabel>
+                          <FormControl>
+                            <Input {...field} type="date" className="h-12 rounded-2xl border-[#e1def0] bg-white text-xs" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </>
               )}
               <FormField
                 control={form.control}
@@ -512,7 +603,7 @@ export function AchievementForm({
                 )}
                 <Button type="submit" disabled={isPending} className="h-11 flex-[1.35] rounded-full bg-gradient-to-r from-[#4d20ed] via-[#7732ed] to-[#c936ed] text-xs font-bold text-white shadow-[0_8px_20px_rgba(111,45,226,0.24)] hover:brightness-105">
                   {isPending && <Loader2 className="size-4 animate-spin" />}
-                  {isEditing ? "Save Changes" : "Save Achievement"}
+                  {isEditing ? "Save Changes" : `Save ${recordLabel}`}
                 </Button>
               </div>
             </SheetFooter>
